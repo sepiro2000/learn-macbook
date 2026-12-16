@@ -1,0 +1,10 @@
+# cp terraform.tfvars.example terraform.tfvars  (terraform.tfvars는 .gitignore에 들어 있어요)
+
+domain_name     = "learn.example.com"
+route53_zone_id = "Z0123456789ABCDEFGHIJ"
+
+# 이미 발급된 us-east-1 인증서를 쓰려면 넣고, 비워 두면 Terraform이 만들어요.
+# acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+# aws_region  = "ap-northeast-2"
+# name_prefix = "learn-macbook"

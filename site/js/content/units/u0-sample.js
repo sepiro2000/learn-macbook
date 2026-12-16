@@ -1,0 +1,182 @@
+// ⚠️ 임시 '맛보기' 유닛 — 모든 스텝 종류를 한 번씩 보여 주는 개발용 콘텐츠예요.
+// 진짜 커리큘럼 유닛이 들어오면 content/index.js에서 빼고 이 파일을 지워요.
+import { ranOk, did } from '../checks.js'
+
+export default {
+  id: 'sample',
+  no: 0,
+  title: '맛보기 유닛',
+  subtitle: '모든 종류의 스텝을 한 번씩',
+  emoji: '🧪',
+  color: '#5B5BF7',
+  badge: { id: 'badge-sample', name: '맛보기 완주', emoji: '🧪', desc: '모든 종류의 스텝을 한 번씩 해 봤어요' },
+  lessons: [
+    {
+      id: 'sample-1-tour',
+      title: '깜빡이와 첫 만남',
+      summary: '이야기, 퀴즈, 분류 게임, 진짜 맥 미션을 한 번씩 해 봐요.',
+      minutes: 6,
+      standards: ['(예시) CSTA 1B-CS-02', '(예시) 2022 실과: 소프트웨어'],
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '맥북을 만나요',
+          art: 'macbook',
+          body: '<p>이건 <b>맥북</b>이에요. 화면, 키보드, 트랙패드가 있어요.</p><p>{name}, 오늘은 맥북과 조금 더 친해져 봐요.</p>',
+          say: '안녕하세요! 저는 깜빡이예요. 같이 탐험해요!',
+          tip: '트랙패드는 손가락으로 쓰는 마우스예요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '손가락으로 화면 속 화살표를 움직이는 곳은 어디일까요?',
+          choices: ['키보드', '트랙패드', '화면', '스피커'],
+          answer: 1,
+          hint: '마우스 대신 쓰는 넓적한 판이에요.',
+          explain: '맞아요! 트랙패드를 손가락으로 쓸면 화살표(포인터)가 움직여요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '터미널에서는 마우스 대신 <b>글자</b>로 컴퓨터에게 일을 시켜요.',
+          answer: true,
+          explain: '그래요. 터미널에 명령을 써서 return 키를 누르면 컴퓨터가 일을 해요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'order',
+          question: '터미널에서 새 폴더를 만들고 들어가는 순서대로 눌러 보세요.',
+          choices: ['cd 탐험대', 'mkdir 탐험대', 'ls'],
+          answer: [1, 0, 2],
+          hint: '폴더가 먼저 있어야 들어갈 수 있어요.',
+          explain: '<code>mkdir</code>로 만들고, <code>cd</code>로 들어가고, <code>ls</code>로 안을 봐요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '지금 내 위치를 알려 주는 명령은 <code>pwd</code>예요. 직접 써 볼까요?',
+          answer: ['pwd'],
+          placeholder: '여기에 명령을 써요',
+          hint: 'p, w, d 세 글자예요. 모두 소문자예요.',
+          explain: '좋아요! <code>pwd</code>는 “print working directory”의 줄임말이에요.',
+        },
+        {
+          type: 'sort',
+          title: '어느 폴더에 넣을까요?',
+          body: '<p>파일을 알맞은 폴더로 옮겨 주세요. 끌어도 되고, 눌러서 골라도 돼요.</p>',
+          buckets: [
+            { id: 'pics', label: '사진', emoji: '🖼️' },
+            { id: 'music', label: '음악', emoji: '🎵' },
+            { id: 'docs', label: '문서', emoji: '📄' },
+          ],
+          items: [
+            { label: '여행.jpg', emoji: '🏖️', bucket: 'pics' },
+            { label: '신나는노래.mp3', emoji: '🎶', bucket: 'music' },
+            { label: '숙제.txt', emoji: '📝', bucket: 'docs' },
+            { label: '강아지.png', emoji: '🐶', bucket: 'pics' },
+            { label: '일기.txt', emoji: '📔', bucket: 'docs' },
+          ],
+          explain: '파일 이름 끝의 <code>.jpg</code>, <code>.mp3</code>, <code>.txt</code>를 <b>확장자</b>라고 해요. 어떤 파일인지 알려 주는 꼬리표예요.',
+        },
+        {
+          type: 'real',
+          title: '진짜 맥에서 터미널 열기',
+          pair: true,
+          body: '<p>이제 진짜 맥북에서 해 봐요. 보호자와 함께하면 더 좋아요.</p>',
+          steps: [
+            '<kbd>⌘</kbd> + <kbd>스페이스 바</kbd>를 눌러 Spotlight를 열어요.',
+            '<b>터미널</b>이라고 쓰고 <kbd>return</kbd> 키를 눌러요.',
+            '아래 명령을 터미널에 직접 쓰고 <kbd>return</kbd> 키를 눌러요.',
+          ],
+          typeIt: ['pwd'], // 진짜 터미널 명령은 복사 버튼 없이 직접 쳐요 (SPEC §7.7)
+          checklist: ['터미널을 열었어요', '<code>pwd</code>를 쳐 봤어요'],
+          verify: {
+            label: '터미널에 나온 <code>pwd</code> 결과를 붙여 넣어요',
+            pattern: '^/Users/[A-Za-z0-9._-]+$',
+            example: '/Users/me',
+            explainFail: '<code>/Users/</code>로 시작하는 한 줄이 나와야 해요. 터미널을 새로 열고 <code>pwd</code>만 쳐 보세요.',
+          },
+        },
+      ],
+    },
+    {
+      id: 'sample-2-tools',
+      title: '도구 미리 보기',
+      summary: '터미널, Finder, 키보드, HTML 놀이터를 살짝 구경해요.',
+      minutes: 8,
+      standards: ['(예시) CSTA 2-CS-02'],
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '도구 상자를 열어요',
+          body: '<p>이번 레슨에서는 연습용 도구들을 구경해요.</p><p>진짜 맥과 똑같이 생겼지만, 마음껏 눌러도 괜찮아요.</p>',
+          say: '틀려도 괜찮아요. 연습장이니까요!',
+        },
+        {
+          type: 'terminal',
+          title: '터미널 연습장',
+          body: '<p>명령을 쳐서 홈 폴더를 둘러봐요.</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>ls</code>를 쳐서 홈 폴더에 뭐가 있는지 보세요',
+              hint: ['폴더 안을 “보여 줘” 하는 명령이에요', '엘(l) 에스(s) 두 글자예요'],
+              check: ranOk('ls'),
+              solution: ['ls'],
+              praise: '잘했어요! 홈 폴더가 보이죠?',
+            },
+          ],
+        },
+        {
+          type: 'finder',
+          title: 'Finder 연습장',
+          body: '<p>폴더를 두 번 눌러서 열어 봐요.</p>',
+          fs: { 'Desktop/': { '숙제.txt': '수학 숙제: 34쪽' } },
+          cwd: '~',
+          tasks: [
+            {
+              goal: '<b>데스크탑</b> 폴더를 열어 보세요',
+              hint: '폴더를 두 번 빠르게 눌러요',
+              check: did('open', { path: '~/Desktop' }),
+              solution: [{ op: 'open', path: '~/Desktop' }],
+            },
+          ],
+        },
+        {
+          type: 'keyboard',
+          title: '단축키 연습',
+          body: '<p>맥에서는 <kbd>⌘</kbd> command 키를 많이 써요.</p>',
+          mode: 'combo',
+          tasks: [{ goal: '복사 단축키 <kbd>⌘</kbd> + <kbd>C</kbd>를 눌러 보세요', keys: ['meta', 'c'], capture: true, hint: 'command 키를 누른 채로 C를 눌러요' }],
+        },
+        {
+          type: 'code',
+          title: 'HTML 놀이터',
+          body: '<p>웹페이지도 글자로 된 파일이에요.</p>',
+          starter: '<h1>안녕!</h1>',
+          tasks: [
+            {
+              goal: '<code>&lt;p&gt;</code>로 문단을 하나 더 써 보세요',
+              hint: '<p>반가워요</p> 처럼 써요',
+              check: (ctx) => Boolean(ctx.dom?.querySelector('p')),
+              solution: '<h1>안녕!</h1>\n<p>반가워요</p>',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '연습장에서 실수하면 어떻게 될까요?',
+          choices: ['맥북이 고장 나요', '아무 일도 없어요. 다시 하면 돼요', '사이트가 사라져요'],
+          answer: 1,
+          explain: '맞아요. 연습장은 마음껏 실수해도 되는 곳이에요.',
+        },
+      ],
+    },
+  ],
+}

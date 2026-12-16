@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFF8EE">
+  <title>길을 잃었어요 — learn-macbook</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #FFF8EE; --ink: #1F2330; --ink-soft: #5B6170; --brand: #5B5BF7; --brand-dark: #3F3FD0;
+      --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+      --mono: "SF Mono", ui-monospace, Menlo, Monaco, "D2Coding", monospace;
+    }
+    * { box-sizing: border-box; }
+    html { font-size: 18px; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px;
+      font-family: var(--font); color: var(--ink); line-height: 1.65; word-break: keep-all;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(91,91,247,.10) 0 120px, transparent 121px),
+        radial-gradient(circle at 88% 82%, rgba(255,111,168,.12) 0 150px, transparent 151px),
+        var(--bg);
+    }
+    main {
+      width: min(560px, 100%); text-align: center; background: #fff; border-radius: 28px;
+      padding: 40px 32px 36px; box-shadow: 0 6px 0 rgba(31,35,48,.12), 0 20px 50px rgba(31,35,48,.08);
+    }
+    svg.kb { margin: 0 auto 8px; }
+    .kb-body { animation: bob 3s ease-in-out infinite; transform-origin: center; }
+    @keyframes bob { 50% { transform: translateY(-5px); } }
+    @media (prefers-reduced-motion: reduce) { .kb-body { animation: none; } }
+    .term {
+      display: inline-block; margin: 6px 0 18px; padding: 10px 16px; border-radius: 12px; text-align: left;
+      background: #1E1E2E; color: #E6E6F0; font: 15px/1.6 var(--mono); max-width: 100%; overflow-x: auto;
+    }
+    .term .u { color: #7FE0A8; } .term .p { color: #8AB4FF; } .term .e { color: #FF8FA3; }
+    h1 { font-size: 1.9rem; margin: 0 0 6px; line-height: 1.3; }
+    p { margin: 0 0 8px; color: var(--ink-soft); }
+    a.btn {
+      display: inline-block; margin-top: 14px; padding: 14px 26px; border-radius: 16px; font-weight: 800;
+      background: var(--brand); color: #fff; text-decoration: none; box-shadow: 0 5px 0 var(--brand-dark);
+      transition: transform .1s, box-shadow .1s;
+    }
+    a.btn:hover { filter: brightness(1.06); }
+    a.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--brand-dark); }
+    a.btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <svg class="kb" viewBox="0 0 120 140" width="120" height="140" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="#7C7CFF"/><stop offset="1" stop-color="#4646DC"/></linearGradient></defs>
+      <ellipse cx="60" cy="131" rx="30" ry="5.5" fill="rgba(31,35,48,.13)"/>
+      <g class="kb-body">
+        <path d="M24 74 q-9 8 -8 18" fill="none" stroke="#4646DC" stroke-width="8" stroke-linecap="round"/>
+        <path d="M96 66 q10 -10 4 -22" fill="none" stroke="#4646DC" stroke-width="8" stroke-linecap="round"/>
+        <rect x="40" y="110" width="15" height="15" rx="7" fill="#4646DC"/><rect x="65" y="110" width="15" height="15" rx="7" fill="#4646DC"/>
+        <rect x="22" y="12" width="76" height="104" rx="24" fill="url(#g)"/>
+        <rect x="30" y="19" width="22" height="40" rx="11" fill="#fff" opacity=".16"/>
+        <ellipse cx="35" cy="68" rx="6.5" ry="4" fill="#FF8FB8" opacity=".6"/><ellipse cx="85" cy="68" rx="6.5" ry="4" fill="#FF8FB8" opacity=".6"/>
+        <g fill="none" stroke="#1F2330" stroke-width="3.2" stroke-linecap="round"><path d="M38 34 l12 -4"/><path d="M82 34 l-12 -4"/></g>
+        <ellipse cx="46" cy="52" rx="11" ry="13" fill="#fff"/><ellipse cx="74" cy="52" rx="11" ry="13" fill="#fff"/>
+        <circle cx="47.5" cy="54" r="6.2" fill="#1F2330"/><circle cx="75.5" cy="54" r="6.2" fill="#1F2330"/>
+        <circle cx="50" cy="50" r="2.3" fill="#fff"/><circle cx="78" cy="50" r="2.3" fill="#fff"/>
+        <path d="M49 79 q5.5 -5 11 0 q5.5 5 11 0" fill="none" stroke="#1F2330" stroke-width="4" stroke-linecap="round"/>
+      </g>
+      <path d="M100 26 q5 8 0 11 q-5 -3 0 -11Z" fill="#7CC8FF" stroke="#4BA6E8" stroke-width="1.5"/>
+    </svg>
+    <div class="term" aria-hidden="true"><span class="u">me@MacBook-Air</span> <span class="p">~</span> % cd 이-페이지<br><span class="e">cd: no such file or directory: 이-페이지</span></div>
+    <h1>앗, 길을 잃었어요!</h1>
+    <p>찾는 페이지가 없어요. 주소가 조금 틀렸나 봐요.</p>
+    <p>괜찮아요. 지도로 돌아가서 다시 출발해요.</p>
+    <a class="btn" href="/">🗺️ 지도로 돌아가기</a>
+  </main>
+</body>
+</html>

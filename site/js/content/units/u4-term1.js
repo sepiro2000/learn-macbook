@@ -1,0 +1,893 @@
+// 유닛 4: 터미널 첫걸음 — docs/CURRICULUM.md의 '4. 터미널 첫걸음 (term1)' 절을 따라요.
+// 이 파일은 DOM 없이 node에서도 import 돼야 해요 (scripts/check-content.mjs). checks.js 말고는 import하지 마세요.
+// 이 유닛 전용 그림은 site/js/art/u4.js 에 'u4-' 접두사로 등록해요.
+import { ran, ranOk, lineIs, cwdIs, exists, missing, fileHas, stdoutHas, did, all, any, not } from '../checks.js'
+
+// 보호자 화면용 표준 연결 (확인된 코드만, docs/kr-curriculum.md · docs/intl-pedagogy.md)
+const STD_CMD = ['2022 실과 [6실05-02]', '2022 정보 [9정01-01]'] // 컴퓨터에게 명령하는 방법 · 컴퓨팅 시스템
+const STD_DATA = [...STD_CMD, 'CSTA 2017 1A-DA-05'] // 파일 찾기·꺼내 보기
+const STD_FIX = ['2022 실과 [6실05-02]', 'CSTA 2017 1B-CS-03', 'CSTA 2017 2-CS-03'] // 문제 해결(오류 고치기)
+
+// ── 체크 도우미 ──
+/** 오류(stderr)에 글자가 있는지 */
+const errHas = (re) => (ctx) => re.test(String(ctx.stderr ?? ''))
+/** 친 낱말(따옴표 풀기 전 모양)의 n번째가 re에 맞는지 — cd ~ 는 argv에서 /Users/me로 바뀌어서 words로 봐요 */
+const wordIs = (n, re) => (ctx) => re.test(String(ctx.words?.[n] ?? ''))
+/** cd를 쳐서 path에 도착했는지 */
+const cdTo = (path) => all(ran('cd'), cwdIs(path))
+
+// ── 그림에 쓰는 나무 모양 ──
+// 영어 진짜 이름 그대로 (pwd 예측)
+const EN_TREE = {
+  name: '/', label: '/', sublabel: '뿌리',
+  children: [{ name: 'Users', children: [{ name: 'me', kind: 'home', children: [{ name: 'Desktop/' }, { name: 'Documents/' }, { name: 'Pictures/' }] }] }],
+}
+
+// ── 연습 터미널용 파일 시스템 ──
+// 띄어쓰기가 있는 폴더 (레슨 6)
+const SPACE_FS = {
+  'Documents/': {
+    '내 폴더/': { '비밀 계획.txt': '토요일에 엄마 생일 케이크 만들기!\n' },
+    '독서록.txt': '어린 왕자를 읽었어요.\n',
+  },
+}
+
+const BOX = '~/보물섬/등대/1층/2층/꼭대기/보물상자'
+
+export default {
+  id: 'term1',
+  no: 4,
+  title: '터미널 첫걸음',
+  subtitle: '글자로 컴퓨터와 대화하기',
+  emoji: '⌨️',
+  color: '#7C5CFF',
+  badge: { id: 'badge-term1', name: '터미널 탐험가', emoji: '⌨️', desc: '이제 pwd·ls·cd로 터미널에서 길을 찾을 수 있어요' },
+  lessons: [
+    // ─────────────────────────────── 1. 터미널이란? ───────────────────────────────
+    {
+      id: 'term1-1-hello',
+      title: '터미널이란?',
+      summary: '글자로 컴퓨터와 대화하는 창, 터미널을 만나요. 프롬프트를 읽고 첫 명령 whoami, date, say를 쳐 봐요.',
+      minutes: 7,
+      standards: STD_CMD,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '글자로 나누는 대화',
+          art: 'u4-chat',
+          body: '<p><b>터미널</b>은 글자로 컴퓨터와 대화하는 창이에요. 친구에게 채팅을 보내듯 <b>명령</b>을 쓰고 <kbd>return</kbd> 키를 누르면, 컴퓨터가 글자로 답해요.</p><p>명령은 컴퓨터에게 하는 짧은 <b>부탁</b>이에요.</p>',
+          say: '{name}, 오늘은 컴퓨터와 글자로 이야기해 봐요!',
+          mood: 'cheer',
+        },
+        {
+          type: 'story',
+          title: '터미널은 어디 있을까?',
+          art: { name: 'spotlight', opts: { query: '터미널', app: 'terminal' } },
+          body: '<p>유닛 1에서 배운 <b>Spotlight</b>로 열어요. <kbd>⌘</kbd> + <kbd>스페이스 바</kbd>를 누르고 <b>터미널</b>이라고 쓴 다음 <kbd>return</kbd> 키를 누르면 터미널이 열려요.</p>',
+          tip: '터미널은 Finder의 <b>응용 프로그램 &gt; 유틸리티</b> 폴더에도 들어 있어요.',
+        },
+        {
+          type: 'story',
+          title: '프롬프트 읽기',
+          art: 'u4-prompt',
+          body: '<p>터미널을 열면 <code>me@MacBook-Air ~ %</code> 같은 줄이 보여요. 이 줄을 <b>프롬프트</b>라고 해요.</p><p>식당 직원이 "주문하시겠어요?" 하고 묻는 것처럼, 컴퓨터가 <b>명령을 기다린다</b>는 뜻이에요.</p>',
+          tip: '진짜 맥에서는 @ 앞에 내 <b>계정 이름</b>이, @ 뒤에 그 맥의 이름이 나와요. <code>~</code>(물결)은 유닛 3에서 배운 <b>홈 폴더</b> 줄임말이에요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '<code>me@MacBook-Air ~ %</code>에서 <b>지금 위치</b>를 알려 주는 부분은 어디일까요?',
+          choices: ['<code>me</code>', '<code>MacBook-Air</code>', '<code>~</code>', '<code>%</code>'],
+          answer: 2,
+          hint: '물결 모양이 무엇을 줄인 표시였는지 떠올려 봐요.',
+          explain: '맞아요! <code>~</code>는 <b>홈 폴더</b>예요. <code>me</code>는 계정 이름, <code>MacBook-Air</code>는 컴퓨터 이름, <code>%</code>는 "명령을 기다려요" 표시예요.',
+        },
+        {
+          type: 'terminal',
+          title: '첫 명령 세 개',
+          body: '<p>연습용 터미널이에요. 과제의 명령을 쓰고 <kbd>return</kbd> 키를 눌러요. 틀려도 괜찮아요!</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>whoami</code>를 쳐서 컴퓨터에게 "나는 누구?" 하고 물어보세요',
+              hint: ['영어 who am I(나는 누구?)를 붙여 쓴 명령이에요', '띄어쓰기 없이 여섯 글자, 모두 소문자예요', '<code>whoami</code>'],
+              // npm run check 의 '아무 명령에도 통과' 검사는 보통 whoami 를 시험 삼아 치는데, 정답이 whoami 인 이 과제는
+              // 다른 명령(date)으로 시험해요. 이 check 는 whoami 를 쳐야만 통과해요.
+              check: ranOk('whoami'),
+              solution: ['whoami'],
+              praise: '컴퓨터가 내 <b>계정 이름</b>으로 답했어요. 프롬프트의 @ 앞에 있는 바로 그 이름이에요!',
+            },
+            {
+              goal: '<code>date</code>로 오늘 날짜와 시각을 물어보세요',
+              hint: ['날짜를 영어로 하면?', '<code>date</code>'],
+              check: ranOk('date'),
+              solution: ['date'],
+              praise: '오늘 날짜와 지금 시각이 나왔어요.',
+            },
+            {
+              goal: '<code>say 안녕</code>으로 컴퓨터에게 말을 시켜 보세요',
+              hint: ['say는 "말해"라는 뜻이에요. 뒤에 할 말을 써요', 'say와 안녕 사이에 띄어쓰기 한 칸! 안녕은 한글 모드로 써요', '<code>say 안녕</code>'],
+              check: all(ranOk('say'), (ctx) => (ctx.argv?.length ?? 0) > 1),
+              solution: ['say 안녕'],
+              praise: '진짜 맥에서는 스피커로 소리 내어 말해 줘요!',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '명령을 쓰기만 하면 <kbd>return</kbd> 키를 누르지 않아도 컴퓨터가 바로 일을 시작해요.',
+          answer: false,
+          explain: '<kbd>return</kbd> 키를 눌러야 시작해요. <kbd>return</kbd> 키는 채팅의 <b>보내기</b> 버튼과 같아서, 누르기 전에는 얼마든지 고쳐 쓸 수 있어요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'order',
+          question: '진짜 맥에서 터미널을 여는 순서대로 눌러 보세요.',
+          choices: ['<b>터미널</b>이라고 써요', '<kbd>return</kbd> 키를 눌러요', '<kbd>⌘</kbd> + <kbd>스페이스 바</kbd>를 눌러요'],
+          answer: [2, 0, 1],
+          hint: '검색창부터 열어야 글자를 쓸 수 있어요.',
+          explain: 'Spotlight를 열고(<kbd>⌘</kbd> + <kbd>스페이스 바</kbd>), <b>터미널</b>이라고 쓰고, <kbd>return</kbd>! 앱을 열 때 언제나 쓸 수 있는 방법이에요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 2. pwd ───────────────────────────────
+    {
+      id: 'term1-2-pwd',
+      title: '나 지금 어디? pwd',
+      summary: '지금 있는 폴더의 전체 주소를 알려 주는 pwd를 배워요. 나무 그림과 경로를 맞춰 봐요.',
+      minutes: 6,
+      standards: STD_CMD,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '"내 위치" 버튼',
+          art: { name: 'u4-where', opts: { here: '/Users/me' } },
+          body: '<p>지도 앱의 <b>내 위치</b> 버튼처럼, 터미널에도 "나 지금 어디야?" 하고 묻는 명령이 있어요. 바로 <code>pwd</code>예요.</p><p>지금 있는 폴더의 <b>전체 주소</b>(경로)를 알려 줘요.</p>',
+          say: 'pwd는 print working directory, "지금 폴더를 보여 줘"의 줄임말이에요.',
+          mood: 'happy',
+        },
+        {
+          type: 'terminal',
+          title: 'pwd 쳐 보기',
+          body: '<p>나무 그림에서 깜빡이가 서 있는 곳을 보고, <code>pwd</code>를 쳐서 비교해 봐요.</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>pwd</code>로 지금 위치의 전체 주소를 알아보세요',
+              hint: ['p, w, d 세 글자 명령이에요', '<code>pwd</code>'],
+              check: ranOk('pwd'),
+              solution: ['pwd'],
+              praise: '뿌리(<code>/</code>) → Users → 내 계정 이름 순서로 읽어요. 바로 내 홈 폴더예요!',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '계정 이름이 <b>me</b>인 맥이에요. 프롬프트에 <code>~</code>가 보일 때 <code>pwd</code>를 치면 어떤 줄이 나올까요?',
+          answer: ['/Users/me', '/Users/me/'],
+          placeholder: '/ 로 시작해요',
+          hint: '<code>~</code>는 홈 폴더예요. 빗금(/)으로 시작해서 Users, me 순서로 써요. U는 대문자예요.',
+          explain: '<code>/Users/me</code>: 뿌리 → 사용자 폴더(Users) → me 폴더. 집 주소를 큰 곳부터 쓰는 것과 같아요.',
+        },
+        {
+          type: 'story',
+          title: '프롬프트는 짧게, pwd는 길게',
+          art: 'u4-prompt-vs-pwd',
+          body: '<p>프롬프트에는 지금 폴더의 <b>마지막 이름</b>만 보여요. 현관 문패에 이름만 적힌 것과 같아요.</p><p>어느 동네 몇 번지인지, 전체 주소가 궁금할 때 <code>pwd</code>를 쳐요.</p>',
+        },
+        {
+          type: 'terminal',
+          title: '깊은 곳에서 pwd',
+          body: '<p>이번엔 학교 폴더 깊숙한 곳에서 시작해요. 프롬프트에는 <b>과학</b>만 보이죠? 전체 주소를 알아봐요.</p>',
+          fs: 'school',
+          cwd: '~/Documents/학교/6학년/과학',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>pwd</code>로 <b>과학</b> 폴더의 전체 주소를 확인하세요',
+              hint: ['위치를 묻는 명령, 아까 배웠어요', '<code>pwd</code>'],
+              check: all(ranOk('pwd'), cwdIs('~/Documents/학교/6학년/과학')),
+              solution: ['pwd'],
+              praise: '<code>…/Documents/학교/6학년/과학</code>까지 이어진 긴 주소! 나무 그림에서 깜빡이까지 내려가는 길과 똑같죠?',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          art: { name: 'tree', opts: { spec: EN_TREE, here: '/Users/me/Pictures', h: 380, maxIcon: 64 } },
+          question: '깜빡이가 서 있는 곳에서 <code>pwd</code>를 치면 무엇이 나올까요?',
+          choices: ['<code>/Users/me</code>', '<code>/Users/me/Pictures</code>', '<code>/Pictures</code>', '<code>Pictures</code>'],
+          answer: 1,
+          hint: 'pwd는 언제나 뿌리(/)부터 전체 주소를 알려 줘요.',
+          explain: '깜빡이는 <b>Pictures</b>에 있어요. pwd는 뿌리부터 전부 보여 주니까 <code>/Users/me/Pictures</code>예요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '<code>pwd</code>를 치면 다른 폴더로 이동해요.',
+          answer: false,
+          explain: 'pwd는 위치를 <b>알려 주기만</b> 해요. 지도 앱의 내 위치 버튼을 눌러도 내가 움직이지 않는 것과 같아요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 3. ls ───────────────────────────────
+    {
+      id: 'term1-3-ls',
+      title: '뭐가 있지? ls',
+      summary: '폴더 안의 이름들을 보여 주는 ls와 옵션 -F, -G를 배워요. Finder 이름과 진짜 이름도 비교해요.',
+      minutes: 7,
+      standards: STD_DATA,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: 'Finder 대신 글자로',
+          art: 'u4-ls',
+          body: '<p><code>ls</code>는 <b>list</b>(목록)의 줄임말이에요. 폴더 안에 든 것들의 <b>이름</b>을 쭉 보여 줘요.</p><p>Finder 창을 여는 것과 같은데, 그림 대신 글자로 보여 줘요.</p>',
+          say: 'ls는 엘(l)과 에스(s), 둘 다 소문자예요!',
+          mood: 'happy',
+        },
+        {
+          type: 'terminal',
+          title: '둘러보기',
+          body: '<p><code>ls</code>로 홈 폴더를 둘러봐요. 결과를 나무 그림과 비교해 보세요.</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>ls</code>로 홈 폴더에 뭐가 있는지 보세요',
+              hint: ['목록(list)을 줄인 두 글자 명령이에요', '<code>ls</code>'],
+              // ls -F, ls -G, ls ~ 처럼 홈 폴더 목록을 보여 주면 모두 맞아요
+              check: all(ranOk('ls'), cwdIs('~'), stdoutHas('Documents')),
+              solution: ['ls'],
+              praise: 'Desktop, Documents… 홈 폴더 안의 이름들이 나왔어요.',
+            },
+            {
+              goal: '이동하지 않고 <b>Desktop</b> 안을 들여다봐요. <code>ls</code> 뒤에 폴더 이름을 써요',
+              hint: ['ls 뒤에 띄어쓰기 한 칸, 그리고 볼 폴더 이름', 'Desktop의 D는 대문자예요', '<code>ls Desktop</code>'],
+              check: all(ranOk('ls'), stdoutHas('할일.txt')),
+              solution: ['ls Desktop'],
+              praise: '고양이.jpg와 할일.txt! 들어가지 않고도 안을 볼 수 있어요.',
+            },
+            {
+              goal: '<code>ls -F</code>를 쳐 보세요. 폴더 이름 뒤에 무엇이 붙나요?',
+              hint: ['ls 다음 한 칸 띄우고 빼기표와 대문자 F', '<code>ls -F</code>'],
+              // -F 옵션을 썼는지 봐요 (ls -F, ls -GF, ls -F Desktop 모두 맞아요)
+              check: all(ranOk('ls'), (ctx) => (ctx.argv ?? []).slice(1).some((a) => /^-[A-Za-z1@%,]*F/.test(a))),
+              solution: ['ls -F'],
+              praise: '폴더 이름 뒤에 <code>/</code>가 붙었어요. 이름만 봐도 폴더인지 알 수 있죠!',
+            },
+          ],
+        },
+        {
+          type: 'story',
+          title: '옵션: 명령에 붙이는 주문',
+          art: 'u4-ls-options',
+          body: '<p><code>-F</code>처럼 빼기표(-)로 시작하는 글자를 <b>옵션</b>이라고 해요. 떡볶이에 "덜 맵게" 하고 주문을 붙이듯, 명령이 일하는 방식을 바꿔요.</p><p>기본 <code>ls</code>는 색이 없고, <code>ls -G</code>는 폴더를 파란색으로 칠해 줘요.</p>',
+          tip: '대문자 <b>F</b>, 대문자 <b>G</b>예요. 옵션은 대문자와 소문자가 서로 다른 뜻이라서, 보이는 그대로 정확히 써요.',
+        },
+        {
+          type: 'story',
+          title: '진짜 맥의 홈 폴더',
+          art: 'terminal',
+          body: '<p>진짜 맥의 홈 폴더에서 <code>ls</code>를 치면 보통 이렇게 나와요. 유닛 3에서 배운 대로, Finder에서 <b>데스크탑</b>, <b>문서</b>로 보이던 폴더가 여기서는 진짜 이름 <b>Desktop</b>, <b>Documents</b>로 보여요.</p><p>Finder는 별명을, 터미널은 진짜 이름을 보여 주는 거예요.</p>',
+          tip: '<b>Library</b>는 앱들이 쓰는 폴더라 Finder에서는 숨겨져 있어요. 연습장의 <b>practice</b> 폴더는 이 사이트에만 있어요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '홈 폴더(<code>~</code>)에 있어요. 이동하지 않고 <b>Pictures</b> 폴더 안을 보려면 뭐라고 칠까요?',
+          answer: [
+            'ls Pictures', 'ls Pictures/', 'ls ~/Pictures', 'ls ~/Pictures/', 'ls ./Pictures', 'ls ./Pictures/',
+            'ls -F Pictures', 'ls -F Pictures/', 'ls -G Pictures', 'ls -G Pictures/', 'ls /Users/me/Pictures', 'ls /Users/me/Pictures/',
+          ],
+          placeholder: 'ls …',
+          hint: 'ls 뒤에 한 칸 띄우고 폴더의 진짜 이름을 써요.',
+          explain: '<code>ls Pictures</code>! 명령 뒤에 붙인 이름이 "어디를 볼지" 알려 줘요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '친구가 <code>ls 사진</code>을 쳤더니 <code>ls: 사진: No such file or directory</code>가 나왔어요. 무엇이 문제일까요?',
+          choices: ['ls는 사진을 못 보여 줘요', '터미널에서는 진짜 이름 <code>Pictures</code>로 써야 해요', '맥이 고장 났어요', '<code>LS</code>처럼 대문자로 써야 해요'],
+          answer: 1,
+          hint: 'Finder가 보여 주는 이름과 터미널이 보여 주는 이름이 달랐죠?',
+          explain: 'Finder의 <b>사진</b>은 별명이에요. 터미널에서는 진짜 이름 <code>Pictures</code>로 써요. <code>No such file or directory</code>는 "그런 이름은 없어요"라는 뜻이에요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '<code>ls</code>를 치면 파일 <b>안에 쓴 내용</b>까지 보여 줘요.',
+          answer: false,
+          explain: 'ls는 <b>이름 목록</b>만 보여 줘요. 책장에서 책 제목만 훑어보는 것과 같아요. 내용을 읽는 명령은 유닛 6에서 배워요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 4. cd ───────────────────────────────
+    {
+      id: 'term1-4-cd',
+      title: '이동하기 cd',
+      summary: 'cd로 폴더에 들어가고(cd 폴더), 나오고(cd ..), 홈 폴더로 돌아와요(cd, cd ~).',
+      minutes: 8,
+      standards: STD_CMD,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '폴더 사이를 걸어 다녀요',
+          art: 'u4-cd',
+          body: '<p><code>cd</code>는 <b>change directory</b>, "폴더 바꾸기"의 줄임말이에요. <code>cd Desktop</code>은 Desktop 방으로 들어가고, <code>cd ..</code>은 한 칸 위 부모 폴더로 나와요.</p><p>유닛 3에서 배운 것처럼 <code>..</code>(점 두 개)은 언제나 <b>부모 폴더</b>예요.</p>',
+          say: '폴더는 가만히 있고, 움직이는 건 나예요!',
+          mood: 'happy',
+        },
+        {
+          type: 'story',
+          title: 'cd는 조용해요',
+          art: { name: 'terminal', opts: { lines: [{ prompt: true, text: 'cd Desktop' }, { prompt: 'Desktop', text: 'pwd' }, '/Users/me/Desktop', { prompt: 'Desktop', text: '' }] } },
+          body: '<p>cd는 성공하면 <b>아무 말도 하지 않아요</b>. 대신 프롬프트의 위치 이름이 <code>~</code>에서 <code>Desktop</code>으로 바뀌어요.</p><p>정말 왔는지 궁금하면 <code>pwd</code>로 확인해요.</p>',
+        },
+        {
+          type: 'terminal',
+          title: '들어갔다 나오기',
+          body: '<p>명령을 칠 때마다 나무 그림의 깜빡이와 프롬프트를 지켜봐요.</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<code>cd Desktop</code>으로 Desktop 폴더에 들어가세요',
+              hint: ['cd 뒤에 한 칸 띄우고 들어갈 폴더 이름', 'Desktop의 D는 대문자예요', '<code>cd Desktop</code>'],
+              check: cdTo('~/Desktop'),
+              solution: ['cd Desktop'],
+              praise: '프롬프트가 <b>Desktop</b>으로 바뀌었죠? 깜빡이도 옮겨 갔어요.',
+            },
+            {
+              goal: '<code>pwd</code>로 정말 왔는지 확인하세요',
+              hint: ['위치를 묻는 세 글자 명령', '<code>pwd</code>'],
+              check: all(ranOk('pwd'), cwdIs('~/Desktop')),
+              solution: ['pwd'],
+              praise: '주소 끝이 <code>/Desktop</code>이죠? 확실히 왔어요!',
+            },
+            {
+              goal: '<code>cd ..</code>으로 부모 폴더(홈 폴더)로 돌아가세요',
+              hint: ['부모 폴더는 점 두 개로 써요', 'cd와 점 두 개 사이에 띄어쓰기가 있어요', '<code>cd ..</code>'],
+              check: all(cdTo('~'), wordIs(1, /^\.\.\/?$/)),
+              solution: ['cd ..'],
+              praise: '한 칸 위, 홈 폴더(<code>~</code>)로 돌아왔어요.',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '계정 이름이 me인 맥의 홈 폴더(<code>~</code>)에서 아래 명령을 차례로 쳤어요. 마지막 <code>pwd</code>는 무엇을 보여 줄까요?',
+          body: '<p><code>cd Pictures</code> → <code>cd ..</code> → <code>cd Music</code> → <code>pwd</code></p>',
+          choices: ['<code>/Users/me/Pictures</code>', '<code>/Users/me</code>', '<code>/Users/me/Music</code>', '<code>/Users/me/Pictures/Music</code>'],
+          answer: 2,
+          hint: '<code>cd ..</code>를 치면 어디로 돌아갔는지 먼저 생각해 봐요.',
+          explain: 'Pictures에 들어갔다가 <code>..</code>로 홈 폴더에 나오고, 다시 Music으로 들어갔어요. 그래서 <code>/Users/me/Music</code>!',
+        },
+        {
+          type: 'story',
+          title: '어디서든 홈 폴더로',
+          art: { name: 'terminal', opts: { lines: [{ prompt: '국어', text: 'cd' }, { prompt: true, text: 'pwd' }, '/Users/me', { prompt: true, text: '' }] } },
+          body: '<p>길을 잃었다면 <code>cd</code>만 치거나 <code>cd ~</code>를 쳐요. 어디에 있든 <b>홈 폴더</b>로 단숨에 돌아와요.</p><p>게임의 "집으로 순간 이동" 버튼 같아요.</p>',
+        },
+        {
+          type: 'terminal',
+          title: '순간 이동',
+          body: '<p>학교 폴더 깊숙한 <b>국어</b> 폴더에서 시작해요. 한 번에 홈 폴더로 돌아가 봐요.</p>',
+          fs: 'school',
+          cwd: '~/Documents/학교/6학년/국어',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<b>지름길 명령</b> 하나로 홈 폴더에 돌아가세요',
+              hint: ['방금 본 "순간 이동" 명령이에요. <code>..</code>을 여러 번 쓰지 않아도 돼요', 'cd만 쓰거나, cd 뒤에 물결(~)을 붙여요', '<code>cd</code> 또는 <code>cd ~</code>'],
+              // 지름길(cd, cd ~)을 익히는 과제라 cd ../../../.. 는 받지 않아요
+              check: all(cdTo('~'), (ctx) => (ctx.words?.length ?? 0) === 1 || /^~\/?$/.test(ctx.words[1])),
+              solution: ['cd'],
+              praise: '네 칸 위의 홈 폴더까지 한 번에 왔어요!',
+            },
+            {
+              goal: '<code>pwd</code>로 홈 폴더인지 확인하세요',
+              hint: ['위치를 묻는 명령', '<code>pwd</code>'],
+              check: all(ranOk('pwd'), cwdIs('~')),
+              solution: ['pwd'],
+              praise: '<code>/Users/</code> 다음에 내 계정 이름만 있죠? 홈 폴더예요.',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '맥 터미널에서는 <code>cd desktop</code>(소문자)으로 쳐도 Desktop에 들어가져요.',
+          answer: true,
+          explain: '맞아요. 맥은 보통 대문자와 소문자가 달라도 같은 폴더로 찾아 줘요. 그래도 <b>보이는 그대로 정확히</b> 쓰는 습관을 들여요. 다른 컴퓨터에서는 안 될 때가 많거든요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '<code>cd Documents</code>를 치면 무슨 일이 일어날까요?',
+          choices: ['Documents 폴더가 내 쪽으로 옮겨 와요', '내가 Documents 폴더 안으로 들어가요', 'Documents 폴더가 지워져요', 'Documents 안의 목록이 나와요'],
+          answer: 1,
+          hint: '움직이는 건 폴더일까요, 나일까요?',
+          explain: '폴더는 그대로 있어요. 움직이는 건 <b>나</b>(지금 위치)예요. 안의 목록을 보려면 들어간 다음 <code>ls</code>!',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 5. 경로와 꿀팁 ───────────────────────────────
+    {
+      id: 'term1-5-paths',
+      title: '경로로 한 번에 + 꿀팁',
+      summary: '빗금(/)으로 이은 경로로 여러 칸을 한 번에 이동해요. tab 자동 완성, ↑ 지난 명령, clear도 배워요.',
+      minutes: 8,
+      standards: STD_CMD,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '계단을 한 번에',
+          art: 'u4-stairs',
+          body: '<p>폴더 이름을 <b>빗금(/)</b>으로 이으면 여러 칸을 한 번에 갈 수 있어요. <code>cd Documents/학교/6학년</code>은 계단 세 칸을 한 번에 내려가요.</p><p><code>cd ../..</code>는 반대로 두 칸을 올라가요.</p>',
+          say: '빗금 하나가 계단 한 칸이에요!',
+          mood: 'happy',
+        },
+        {
+          type: 'terminal',
+          title: '경로로 이동',
+          body: '<p>홈 폴더에서 시작해요. 이번엔 맨 위 <b>뿌리</b>까지 가 볼 거라 나무 그림도 뿌리(<code>/</code>)부터 보여요.</p>',
+          fs: 'school',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '/',
+          tasks: [
+            {
+              goal: '<code>cd</code> 한 번으로 <b>6학년</b> 폴더까지 가세요',
+              hint: ['폴더 이름을 / 로 이어요', 'Documents, 학교, 6학년 순서예요', '<code>cd Documents/학교/6학년</code>'],
+              check: all(cdTo('~/Documents/학교/6학년'), wordIs(1, /\//)),
+              solution: ['cd Documents/학교/6학년'],
+              praise: '세 칸을 한 번에 내려왔어요!',
+            },
+            {
+              goal: '<code>cd ../..</code>로 두 칸 위로 올라가세요. 어디에 도착할까요?',
+              hint: ['점 두 개가 두 번, 사이에 빗금', '<code>cd ../..</code>'],
+              check: cdTo('~/Documents'),
+              solution: ['cd ../..'],
+              praise: '6학년 → 학교 → Documents. 두 칸 올라왔어요!',
+            },
+            {
+              goal: '<code>cd /</code>로 맨 위 <b>뿌리</b>에 가서 <code>ls</code>로 둘러보세요',
+              hint: ['뿌리는 빗금 하나예요', '먼저 <code>cd /</code>, 그다음 <code>ls</code>'],
+              check: all(ranOk('ls'), cwdIs('/')),
+              solution: ['cd /', 'ls'],
+              praise: '여기가 맥 전체의 뿌리예요. <b>Users</b> 폴더 안에 내 홈 폴더가 있어요.',
+            },
+            {
+              goal: '이제 홈 폴더로 돌아오세요',
+              hint: ['홈 폴더로 순간 이동하는 방법!', '<code>cd</code>'],
+              check: cdTo('~'),
+              solution: ['cd'],
+              praise: '뿌리에서 집까지 한 번에 돌아왔어요!',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '지금 <code>/Users/me/Documents/학교/6학년/수학</code>에 있어요. <code>cd ../../5학년</code>을 치면 어디로 갈까요?',
+          choices: ['<code>/Users/me/Documents/학교/6학년/5학년</code>', '<code>/Users/me/Documents/학교/5학년</code>', '<code>/Users/me/Documents/5학년</code>', '<code>/Users/me/5학년</code>'],
+          answer: 1,
+          hint: '<code>..</code> 하나에 한 칸씩 올라가요. 두 번 올라간 다음 5학년으로 내려가요.',
+          explain: '첫 <code>..</code>으로 6학년, 둘째 <code>..</code>으로 학교까지 올라간 다음, 5학년으로 들어가요. 그래서 <code>/Users/me/Documents/학교/5학년</code>!',
+        },
+        {
+          type: 'story',
+          title: '손가락을 아끼는 꿀팁',
+          art: 'u4-tab',
+          body: '<p>이름을 몇 글자만 쓰고 <kbd>tab</kbd> 키를 누르면 나머지를 <b>자동으로 채워요</b>. 후보가 여러 개면 한 번 더 눌러 목록을 봐요.</p><p><kbd>↑</kbd> 키는 방금 친 명령을 다시 불러와요.</p>',
+          tip: '화면이 글자로 꽉 차면 <code>clear</code>를 치거나 <kbd>⌘</kbd> + <kbd>K</kbd>를 눌러요. 지워지는 건 화면뿐, 파일은 그대로예요.',
+        },
+        {
+          type: 'terminal',
+          title: 'tab으로 빠르게',
+          body: '<p>긴 이름도 <kbd>tab</kbd> 키가 있으면 금방이에요. 몇 글자 치고 tab, 또 몇 글자 치고 tab!</p>',
+          fs: 'school',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '<kbd>tab</kbd> 키를 써서 <b>과학</b> 폴더(Documents › 학교 › 6학년 › 과학)까지 가세요',
+              hint: ['<code>cd Doc</code>까지만 치고 tab 키를 눌러 봐요', '채워지면 다음 이름 첫 글자를 치고 또 tab. 6학년은 <code>6</code>까지만 쳐도 돼요', '<code>cd Documents/학교/6학년/과학</code>'],
+              check: cdTo('~/Documents/학교/6학년/과학'),
+              solution: ['cd Documents/학교/6학년/과학'],
+              praise: 'tab 키 덕분에 긴 경로도 금방 썼죠?',
+            },
+            {
+              goal: '<kbd>↑</kbd> 키로 지난 명령을 구경한 다음, <code>clear</code>로 화면을 깨끗하게 지워요',
+              hint: ['↑를 누르면 방금 친 명령이 다시 나와요. 지우고 새로 써도 돼요', '<code>clear</code>'],
+              check: ranOk('clear'),
+              solution: ['clear'],
+              praise: '화면만 깨끗해졌고, 위치와 파일은 그대로예요.',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '홈 폴더(<code>~</code>)에서 명령 <b>하나</b>로 <b>국어</b> 폴더에 가려고 해요. 국어는 Documents › 학교 › 6학년 안에 있어요. 뭐라고 칠까요?',
+          answer: [
+            'cd Documents/학교/6학년/국어', 'cd Documents/학교/6학년/국어/',
+            'cd ~/Documents/학교/6학년/국어', 'cd ~/Documents/학교/6학년/국어/',
+            'cd /Users/me/Documents/학교/6학년/국어', 'cd /Users/me/Documents/학교/6학년/국어/',
+          ],
+          placeholder: 'cd …',
+          hint: 'cd 뒤에 큰 폴더부터 차례로, 빗금(/)으로 이어요.',
+          explain: '<code>cd Documents/학교/6학년/국어</code>! 집 주소를 큰 곳부터 쓰듯, 폴더 이름을 차례로 이어요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '<code>cd /</code>를 치면 홈 폴더로 가요.',
+          answer: false,
+          explain: '<code>/</code>는 맥 전체의 <b>뿌리</b>예요. 홈 폴더로 가려면 <code>cd</code>나 <code>cd ~</code>를 쳐요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 6. 오류는 친구 ───────────────────────────────
+    {
+      id: 'term1-6-errors',
+      title: '오류는 친구',
+      summary: '오류 메시지를 읽고 스스로 고쳐요. 한글 모드 오타, 띄어쓰기 이름과 따옴표, dquote>에서 빠져나오기까지!',
+      minutes: 8,
+      standards: STD_FIX,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '오류 메시지는 힌트예요',
+          art: 'u4-error',
+          body: '<p>명령을 잘못 치면 <b>오류 메시지</b>가 나와요. 혼나는 게 아니라, 컴퓨터가 "여기가 이상해요" 하고 건네는 <b>쪽지</b>예요.</p><p>앞에서부터 <b>누가 · 무슨 문제 · 어떤 글자</b> 순서로 읽어요.</p>',
+          tip: '<b>zsh</b>는 내가 친 명령을 받아서 실행해 주는 프로그램이에요. 진짜 터미널에서는 오류도 다른 글자와 <b>같은 색</b>으로 나오니까, 색 말고 글을 읽어요.',
+          say: '오늘은 일부러 틀려 볼 거예요. 틀려도 괜찮아요!',
+          mood: 'cheer',
+        },
+        {
+          type: 'story',
+          title: '자주 만나는 오류 두 개',
+          art: { name: 'terminal', opts: { lines: [{ prompt: true, text: 'pwdd' }, { text: 'zsh: command not found: pwdd', cls: 'err' }, { prompt: true, text: 'cd 데스크탑' }, { text: 'cd: no such file or directory: 데스크탑', cls: 'err' }, { prompt: true, text: '' }] } },
+          body: '<p><code>command not found</code>는 "그런 <b>명령</b>은 몰라요"라는 뜻이라 명령 철자를 확인해요.</p><p><code>no such file or directory</code>는 "그런 <b>파일이나 폴더</b>는 없어요"라는 뜻이라 이름과 지금 위치를 확인해요.</p>',
+          tip: '명령 사용법이 궁금하면 <code>man ls</code>처럼 쳐요. 진짜 터미널에서는 설명서가 열리고, <kbd>q</kbd>를 누르면 빠져나와요.',
+        },
+        {
+          type: 'terminal',
+          title: '일부러 틀리고 고치기',
+          body: '<p>오류를 일부러 만나 보고, 메시지를 읽고 직접 고쳐 봐요.</p>',
+          fs: 'home-basic',
+          cwd: '~',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '일부러 <code>pwdd</code>(d가 두 개)를 쳐서 오류를 만나 보세요',
+              hint: ['p, w, d, d', '<code>pwdd</code>'],
+              check: all((ctx) => ctx.cmd === 'pwdd', errHas(/command not found/)),
+              solution: ['pwdd'],
+              praise: '<code>command not found: pwdd</code>, 명령 이름이 틀렸다는 뜻이에요.',
+            },
+            {
+              goal: '철자를 고쳐서 바르게 쳐 보세요',
+              hint: ['d를 하나 지워요', '<code>pwd</code>'],
+              check: ranOk('pwd'),
+              solution: ['pwd'],
+              praise: '고쳤어요! 오류 메시지가 어디를 고칠지 알려 줬죠?',
+            },
+            {
+              goal: '이번엔 <code>cd 데스크탑</code>을 쳐 보세요. 어떤 오류가 나오나요?',
+              hint: ['데스크탑은 한글 모드로 써요', '<code>cd 데스크탑</code>'],
+              check: all(ran('cd'), errHas(/no such file or directory/)),
+              solution: ['cd 데스크탑'],
+              praise: '<code>no such file or directory</code>, 그런 이름의 폴더는 없대요.',
+            },
+            {
+              goal: '진짜 이름으로 고쳐서 들어가세요',
+              hint: ['터미널은 Finder 별명 대신 진짜 이름을 써요', '데스크탑의 진짜 이름은 영어예요. 입력 소스를 A로!', '<code>cd Desktop</code>'],
+              check: cdTo('~/Desktop'),
+              solution: ['cd Desktop'],
+              praise: '데스크탑의 진짜 이름은 <b>Desktop</b>! 오류를 읽고 스스로 고쳤어요.',
+            },
+          ],
+        },
+        {
+          type: 'story',
+          title: '띄어쓰기가 있는 이름',
+          art: 'u4-quotes',
+          body: '<p>터미널은 <b>띄어쓰기</b>로 낱말을 나눠요. 그래서 <code>cd 내 폴더</code>는 "내"와 "폴더" 두 낱말로 쪼개져요.</p><p>이름을 <code>"내 폴더"</code>처럼 <b>따옴표</b>로 감싸면 한 덩어리가 돼요.</p>',
+        },
+        {
+          type: 'terminal',
+          title: '함정 두 개 넘기',
+          body: '<p><b>Documents</b>에서 시작해요. 함정 두 개를 일부러 겪어 보고, 직접 고쳐요.</p><p>첫째는 유닛 1에서 본 <b>한글 모드</b> 함정이에요. 같은 키라도 입력 소스가 한글이면 <code>ls</code>가 <code>ㅣㄴ</code>으로 써져요.</p>',
+          say: '명령은 꼭 영어 모드(A)에서! 유닛 1에서 한 약속이에요.',
+          fs: SPACE_FS,
+          cwd: '~/Documents',
+          view: 'tree',
+          viewRoot: '~',
+          tasks: [
+            {
+              goal: '입력 소스를 <b>한글</b>로 바꾸고 <code>ls</code>를 쳐 보세요. 무엇이 써지나요?',
+              hint: ['메뉴 막대의 입력 소스를 "한"으로 바꾸고 L, S 키를 눌러요', '<code>ㅣㄴ</code>이 써지면 성공이에요'],
+              check: all((ctx) => /[ㄱ-ㅣ가-힣]/.test(String(ctx.cmd ?? '')), errHas(/command not found/)),
+              solution: ['ㅣㄴ'],
+              praise: '<code>command not found: ㅣㄴ</code>! 이제 입력 소스를 <b>A</b>로 바꿔요.',
+            },
+            {
+              goal: '입력 소스를 <b>A</b>로 바꿔서 <code>ls</code>를 다시 쳐요',
+              hint: ['caps lock 키를 짧게 눌러 한/영을 바꿔요 (안 되면 control + 스페이스 바). 메뉴 막대의 A/한 표시로 확인해요.', '메뉴 막대에 A가 보이면 <code>ls</code>를 쳐요'],
+              check: all(ranOk('ls'), cwdIs('~/Documents')),
+              solution: ['ls'],
+              praise: '<b>내 폴더</b>가 보이죠? 이름 가운데에 띄어쓰기가 있어요.',
+            },
+            {
+              goal: '<code>cd 내 폴더</code>를 그대로 쳐 보세요. 어떤 오류가 나올까요?',
+              hint: ['따옴표 없이 그대로 써요', '<code>cd 내 폴더</code>'],
+              check: all(ran('cd'), (ctx) => (ctx.words?.length ?? 0) >= 3 && ctx.exitCode !== 0),
+              solution: ['cd 내 폴더'],
+              praise: '<code>string not in pwd</code>라는 알쏭달쏭한 오류예요. 이름이 두 낱말로 쪼개졌다는 신호예요.',
+            },
+            {
+              goal: '따옴표로 감싸서 <b>내 폴더</b>에 들어가세요',
+              hint: ['이름 전체를 따옴표 두 개 사이에 넣어요', '따옴표(")는 shift를 누른 채로 return 키 왼쪽 키를 눌러요', '<code>cd "내 폴더"</code>'],
+              check: cdTo('~/Documents/내 폴더'),
+              solution: ['cd "내 폴더"'],
+              praise: '따옴표 덕분에 한 덩어리 이름이 됐어요!',
+            },
+          ],
+        },
+        {
+          type: 'story',
+          title: 'dquote>가 나오면?',
+          art: { name: 'u4-quotes', opts: { mode: 'dquote' } },
+          body: '<p>따옴표를 열고 안 닫으면 <code>dquote&gt;</code>가 나와요. "닫는 따옴표를 기다려요"라는 뜻이에요.</p><p>당황하지 말고 <kbd>control</kbd> + <kbd>C</kbd>를 누르면 멈추고 프롬프트로 돌아와요.</p>',
+          tip: '메모 같은 곳에서 복사한 글에는 <b>둥근 따옴표</b>(“&nbsp;”)가 섞일 수 있어요. 터미널은 이걸 따옴표로 알아보지 못해서 <code>dquote&gt;</code>가 나오기도 해요. 따옴표는 키보드로 직접 쳐요.',
+        },
+        {
+          type: 'keyboard',
+          title: '빠져나오기 단축키',
+          body: '<p>터미널에서 무언가 멈추지 않거나 <code>dquote&gt;</code>에 갇히면 이 단축키를 기억해요.</p>',
+          mode: 'combo',
+          tasks: [{ goal: '<kbd>⌃ control</kbd> + <kbd>C</kbd>를 눌러 보세요', keys: ['ctrl', 'c'], capture: true, hint: 'control 키를 누른 채로 C를 눌러요. command(⌘)가 아니라 control(⌃)이에요!' }],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '터미널에 <code>dquote&gt;</code>가 나오고, 무엇을 쳐도 명령이 실행되지 않아요. 어떻게 할까요?',
+          choices: ['<kbd>command</kbd> + <kbd>C</kbd>를 눌러요', '<kbd>control</kbd> + <kbd>C</kbd>를 눌러요', '<kbd>return</kbd> 키를 계속 눌러요', '<kbd>q</kbd> 키를 눌러요'],
+          answer: 1,
+          hint: '방금 연습한 "빠져나오기" 단축키예요. command가 아니었죠?',
+          explain: '<kbd>control</kbd> + <kbd>C</kbd>는 "그만!" 신호예요. <kbd>command</kbd> + <kbd>C</kbd>는 복사하기라서 멈추지 않고, <kbd>q</kbd>는 <code>man</code> 설명서를 닫을 때 써요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '<code>cd 내 폴더</code>가 안 됐어요. 한 줄로 바르게 고쳐 써 보세요.',
+          answer: ['cd "내 폴더"', 'cd "내 폴더/"', "cd '내 폴더'", "cd '내 폴더/'", 'cd 내\\ 폴더', 'cd 내\\ 폴더/'],
+          placeholder: 'cd …',
+          hint: '띄어쓰기가 있는 이름은 무엇으로 감쌌죠?',
+          explain: '<code>cd "내 폴더"</code>! 따옴표로 감싸면 띄어쓰기가 있어도 한 이름이 돼요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 7. 진짜 터미널 ───────────────────────────────
+    {
+      id: 'term1-7-real',
+      title: '진짜 터미널 열기',
+      summary: '진짜 맥에서 터미널을 열고 이 사이트와 나란히 놓아요. pwd, ls, say를 직접 쳐 봐요.',
+      minutes: 8,
+      standards: STD_CMD,
+      pair: true,
+      steps: [
+        {
+          type: 'story',
+          title: '나란히 놓기',
+          art: 'u4-side-by-side',
+          body: '<p>이제 <b>진짜 맥</b>의 터미널을 열어 봐요. 이 사이트는 왼쪽, 터미널은 오른쪽에 나란히 놓으면 보면서 따라 하기 좋아요.</p><p>보호자와 함께하면 더 좋아요.</p>',
+          say: '{name}, 드디어 진짜 터미널이에요!',
+          mood: 'wow',
+        },
+        {
+          type: 'story',
+          title: '붙여넣기 경고가 뜨면',
+          art: 'u4-paste-warning',
+          body: '<p>웹에서 복사한 명령을 터미널에 붙여 넣으면 <b>경고 창</b>이 뜰 수 있어요. 모르는 곳에서 온 명령이면 <b>그래도 붙여넣기</b>를 누르지 않아요.</p><p>이 사이트의 명령도 복사하지 말고 <b>손으로 직접</b> 쳐요.</p>',
+          tip: '"로봇이 아닌지 확인하려면 터미널에 붙여 넣으세요" 하는 웹사이트는 <b>100% 가짜</b>예요. 창을 닫고 보호자에게 알려요.',
+        },
+        {
+          type: 'real',
+          title: '터미널 열고 나란히 놓기',
+          body: '<p>진짜 맥에서 차례대로 해 봐요.</p>',
+          pair: true,
+          steps: [
+            '<kbd>⌘</kbd> + <kbd>스페이스 바</kbd>를 눌러 Spotlight를 열어요.',
+            '<b>터미널</b>이라고 쓰고 <kbd>return</kbd> 키를 눌러요.',
+            '터미널 창을 한 번 누르고 <kbd>fn</kbd> + <kbd>control</kbd> + <kbd>→</kbd>를 눌러 화면 오른쪽 반으로 보내요.',
+            '이 사이트 창을 누르고 <kbd>fn</kbd> + <kbd>control</kbd> + <kbd>←</kbd>로 왼쪽 반에 놓아요.',
+          ],
+          checklist: ['터미널을 열었어요', '두 창을 나란히 놓았어요'],
+        },
+        {
+          type: 'real',
+          title: '직접 쳐 보기',
+          body: '<p>아래 명령을 하나씩 <b>직접</b> 치고 <kbd>return</kbd> 키를 눌러요. 입력 소스는 <b>A</b>로 두고, 안녕을 쓸 때만 한글로 바꿔요.</p>',
+          pair: true,
+          steps: [
+            '<code>pwd</code>: <code>/Users/</code> 다음에 내 계정 이름이 나와요.',
+            '<code>ls</code>: 홈 폴더에 무엇이 있는지 봐요.',
+            '<code>say 안녕</code>: 맥이 소리 내어 말해요. 조용하거나 어색하게 읽으면 <code>say hello</code>로도 해 봐요(말하기 목소리 설정에 따라 달라요).',
+            '<code>pwd</code> 결과 한 줄을 끌어서 고르고 <kbd>⌘</kbd> + <kbd>C</kbd>로 복사해 아래 칸에 붙여 넣어요.',
+          ],
+          typeIt: ['pwd', 'ls', 'say 안녕'],
+          checklist: ['<code>pwd</code>를 쳤어요', '<code>ls</code>를 쳤어요', '<code>say 안녕</code>을 쳤어요'],
+          verify: {
+            label: '터미널에 나온 <code>pwd</code> 결과를 붙여 넣어요 (확인에만 쓰고 저장하지 않아요)',
+            pattern: '^/Users/[^/]+$',
+            example: '/Users/me',
+            explainFail: '<code>/Users/</code>로 시작하고 빗금(/)이 두 개뿐인 한 줄이어야 해요. 다른 폴더로 옮겨 갔다면 <code>cd</code>를 치고 다시 <code>pwd</code>를 쳐 보세요.',
+          },
+        },
+        {
+          type: 'quiz',
+          kind: 'ox',
+          question: '어떤 웹사이트가 "로봇이 아니라면 이 명령을 터미널에 붙여 넣으세요"라고 해요. 시키는 대로 해도 괜찮아요.',
+          answer: false,
+          explain: '<b>100% 가짜</b>예요. 진짜 웹사이트는 로봇 확인을 하려고 터미널 명령을 시키지 않아요. 창을 닫고 보호자에게 알려요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '지우의 터미널에 <code>jiwoo@Jiwooui-MacBook-Air ~ %</code>가 보여요. <b>jiwoo</b>는 무엇일까요?',
+          choices: ['컴퓨터 이름', '계정 이름', '지금 있는 폴더', '오늘 날짜'],
+          answer: 1,
+          hint: '@ 앞과 뒤에 무엇이 오는지 떠올려 봐요.',
+          explain: '@ 앞은 <b>계정 이름</b>, @ 뒤는 <b>컴퓨터 이름</b>이에요. <code>~</code>는 지금 위치(홈 폴더)예요.',
+        },
+        {
+          type: 'story',
+          title: '터미널 끝내기',
+          art: { name: 'combo', opts: { keys: ['⌘', 'Q'], caption: '터미널 끝내기', sub: '터미널 창을 누른 다음 눌러요' } },
+          body: '<p>다 했으면 터미널 창을 누르고 <kbd>⌘</kbd> + <kbd>Q</kbd>로 끝내요. 오늘 진짜 터미널과 처음 인사했어요!</p>',
+          tip: '나중에 터미널로 데스크탑·문서·다운로드 폴더 안을 처음 보면 접근을 허용할지 묻는 창이 뜰 수 있어요. 그때는 보호자와 함께 읽고 정해요. <b>허용 안 함</b>을 고르면 <code>Operation not permitted</code>가 나와요.',
+        },
+      ],
+    },
+
+    // ─────────────────────────────── 8. 보스 ───────────────────────────────
+    {
+      id: 'term1-8-boss',
+      title: '탐험 보스: 보물섬',
+      summary: 'ls, cd, pwd만으로 보물섬 깊숙한 곳의 보물상자를 찾아요. 이동한 뒤 위치를 예측하는 문제도 풀어요.',
+      minutes: 8,
+      standards: STD_DATA,
+      pair: false,
+      steps: [
+        {
+          type: 'story',
+          title: '보물섬에 도착!',
+          art: 'u4-island',
+          body: '<p>보물섬에 도착했어요! 보물은 섬 어딘가 깊숙한 <b>보물상자</b> 폴더에 숨어 있어요.</p><p>이번에는 <code>ls</code>, <code>cd</code>, <code>pwd</code> 세 가지만으로 찾아야 해요.</p>',
+          say: '{name}, 길을 잃으면 pwd로 지금 위치부터 확인해요!',
+          mood: 'wow',
+        },
+        {
+          type: 'terminal',
+          title: '보물을 찾아라',
+          body: '<p>폴더에 들어가면 <code>ls</code>로 둘러보기! 막히면 지도를 떠올려 봐요.</p>',
+          fs: 'treasure',
+          cwd: '~/보물섬',
+          view: 'tree',
+          viewRoot: '~/보물섬',
+          tasks: [
+            {
+              goal: '<code>ls</code>로 섬에 어떤 장소가 있는지 둘러보세요',
+              hint: ['목록을 보여 주는 명령', '<code>ls</code>'],
+              check: all(ranOk('ls'), cwdIs('~/보물섬')),
+              solution: ['ls'],
+              praise: '선착장, 숲, 동굴, 등대! 보물은 어디 있을까요?',
+            },
+            {
+              goal: '<b>보물상자</b> 폴더를 찾아 그 안으로 들어가세요',
+              hint: [
+                '지도에서 층이 나뉜 건물이 수상해요. 층마다 하나씩 들어가요',
+                '<code>cd 등대</code> → <code>ls</code> → <code>cd 1층</code> → <code>ls</code>… 들어가고 둘러보기를 되풀이해요',
+                '<code>cd 등대/1층/2층/꼭대기/보물상자</code>',
+              ],
+              check: cdTo(BOX),
+              solution: ['cd 등대/1층/2층/꼭대기/보물상자'],
+              praise: '보물상자에 도착했어요!',
+            },
+            {
+              goal: '<code>pwd</code>로 여기의 전체 주소를 확인하세요',
+              hint: ['위치를 묻는 명령', '<code>pwd</code>'],
+              check: all(ranOk('pwd'), cwdIs(BOX)),
+              solution: ['pwd'],
+              praise: '<code>…/보물섬/등대/1층/2층/꼭대기/보물상자</code>: 이렇게 깊은 곳까지 왔어요!',
+            },
+            {
+              goal: '<code>ls</code>로 상자 안을 열어 보세요',
+              hint: ['목록을 보여 주는 명령', '<code>ls</code>'],
+              check: all(ranOk('ls'), cwdIs(BOX)),
+              solution: ['ls'],
+              praise: '금화.png와 축하.txt! 보물을 찾았어요!',
+            },
+            {
+              goal: '명령 하나로 <b>홈 폴더</b>에 돌아가세요',
+              hint: ['홈 폴더로 순간 이동!', '<code>cd</code> 또는 <code>cd ~</code>'],
+              check: cdTo('~'),
+              solution: ['cd'],
+              praise: '여섯 칸 아래에서 집까지 한 번에!',
+            },
+          ],
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '계정 이름이 me인 맥의 <code>~/보물섬</code>에서 아래 명령을 차례로 쳤어요. 마지막 <code>pwd</code>는 무엇을 보여 줄까요?',
+          body: '<p><code>cd 숲/큰나무</code> → <code>cd ../덤불</code> → <code>pwd</code></p>',
+          choices: ['<code>/Users/me/보물섬/숲/큰나무/덤불</code>', '<code>/Users/me/보물섬/숲/덤불</code>', '<code>/Users/me/보물섬/덤불</code>', '<code>/Users/me/숲/덤불</code>'],
+          answer: 1,
+          hint: '<code>..</code>은 큰나무의 부모 폴더예요. 큰나무의 부모는 누구죠?',
+          explain: '큰나무에서 <code>..</code>으로 숲에 올라간 다음 덤불로 들어가요. 그래서 <code>/Users/me/보물섬/숲/덤불</code>!',
+        },
+        {
+          type: 'quiz',
+          kind: 'input',
+          question: '<code>~/보물섬/등대/1층/2층</code>에서 <code>cd ../..</code>를 쳤어요. 이제 프롬프트에 보이는 <b>위치 이름</b>은 무엇일까요?',
+          answer: ['등대'],
+          placeholder: '폴더 이름 하나',
+          hint: '두 칸 올라가요. 프롬프트에는 마지막 폴더 이름만 보여요.',
+          explain: '2층 → 1층 → <b>등대</b>, 두 칸 올라가요. 프롬프트에는 마지막 폴더 이름 <code>등대</code>만 보여요.',
+        },
+        {
+          type: 'quiz',
+          kind: 'choice',
+          question: '친구가 홈 폴더에서 <code>cd 보물섬/등대/꼭대기/보물상자</code>를 쳤더니 <code>no such file or directory</code>가 나왔어요. 무엇이 문제일까요?',
+          choices: ['보물상자가 사라졌어요', '1층과 2층을 건너뛰었어요', 'cd는 한 번에 한 칸만 갈 수 있어요', '따옴표를 안 써서 그래요'],
+          answer: 1,
+          hint: '등대 안에 바로 꼭대기가 있었나요?',
+          explain: '경로는 계단과 같아서 한 칸도 빼먹으면 안 돼요. <code>보물섬/등대/1층/2층/꼭대기/보물상자</code>처럼 차례로 이어요.',
+        },
+        {
+          type: 'story',
+          title: '보물을 찾았어요!',
+          art: { name: 'u4-island', opts: { found: true } },
+          body: '<p>해냈어요! <code>ls</code>로 둘러보고, <code>cd</code>로 이동하고, <code>pwd</code>로 위치를 확인하는 <b>터미널 탐험가</b>가 됐어요.</p><p>유닛 6에서는 파일과 폴더를 만들고 읽는 명령도 배워요.</p>',
+          say: '{name}, 진짜 탐험가예요!',
+          mood: 'cheer',
+        },
+      ],
+    },
+  ],
+}

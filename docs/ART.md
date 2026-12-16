@@ -1,6 +1,6 @@
 # learn-macbook 그림 안내 (ART)
 
-모든 그림은 **JS 함수가 만드는 SVG 문자열**이에요. 외부 파일, `<script>`, 이벤트 속성(`on*=`)은 쓰지 않아요(CSP 안전).
+레슨의 설명 그림은 **JS 함수가 만드는 SVG 문자열**이에요. 홈 표지와 탐색 아이콘은 §10을 참고하세요. 외부 파일, `<script>`, 이벤트 속성(`on*=`)은 쓰지 않아요(CSP 안전).
 레슨에서는 `art: 'macbook'` 또는 `art: { name: 'tree', opts: { here: '~/Desktop' } }`처럼 불러요(SPEC §7, §10).
 
 ```
@@ -14,10 +14,10 @@ site/dev/gallery.html   개발용 갤러리 (배포 제외): 모든 이름을 64
 
 ## 1. 스타일 한 줄 요약
 
-**납작한(flat) 벡터 + 둥근 모서리 + 사이트 색 + 부드러운 그림자.** 귀엽지만 유치하지 않게(Duolingo·Brilliant 느낌).
+**설명 그림은 단순한 벡터로 그리고 탐색 아이콘과 깜빡이는 픽셀 형태로 통일해요.**
 진짜 맥 화면을 알아볼 수 있을 만큼은 닮게, 잔디테일은 과감히 생략해요. 그림 언어는 단원 내내 같아요:
 **폴더 = 하늘색 macOS 폴더(방), 파일 = 확장자 색 띠가 붙은 종이(물건), 깜빡이 = 나/지금 위치.**
-(진짜 맥의 Finder 폴더는 하늘색이에요. 노란 폴더는 Windows 모양이라 쓰지 않아요 — 글에서도 '노란 폴더'라고 하지 마세요.)
+Finder를 보여 주는 그림은 하늘색 폴더를 써요. 홈 표지와 유닛 2의 노란 폴더는 학습 주제를 찾기 위한 아이콘이에요.
 
 ## 2. 색 (`PALETTE`)
 
@@ -25,12 +25,12 @@ site/dev/gallery.html   개발용 갤러리 (배포 제외): 모든 이름을 64
 
 | 쓰임 | 이름 | 값 |
 |---|---|---|
-| 글자 | `ink` / `inkSoft` / `inkFaint` | #1F2330 / #5B6170 / #8C90A0 |
-| 바탕 | `bg` / `bgDeep` / `surface` | #FFF8EE / #FBEFDC / #FFFFFF |
-| 선 | `line` / `lineStrong` | #EFE3D0 / #E2D2B8 |
-| 강조(보라파랑) | `brand` / `brandDark` / `brandSoft` | #5B5BF7 / #3F3FD0 / #ECECFF |
-| 상태 | `ok` `warn` `bad` `info` (+ `…Soft`, `…Dark`) | #1FB57A #FFB020 #F0506E #2D9CDB |
-| 터미널 | `termBg` `termInk` `termUser` `termPath` `termErr` `termHint` | #1E1E2E #E6E6F0 #7FE0A8 #8AB4FF #FF8FA3 #FFD58A |
+| 글자 | `ink` / `inkSoft` / `inkFaint` | #14213E / #53637B / #687893 |
+| 바탕 | `bg` / `bgDeep` / `surface` | #F7F9FC / #EDF1F8 / #FFFFFF |
+| 선 | `line` / `lineStrong` | #E0E6EF / #CBD4E1 |
+| 강조(파랑) | `brand` / `brandDark` / `brandSoft` | #255FEA / #164DC9 / #EAF2FF |
+| 상태 | `ok` `warn` `bad` `info` (+ `…Soft`, `…Dark`) | #109669 #F3AE25 #E04360 #2277CF |
+| 터미널 | `termBg` `termInk` `termUser` `termPath` `termErr` `termHint` | #141F33 #E6E6F0 #7FE0A8 #8AB4FF #FF8FA3 #FFD58A |
 | 폴더(macOS 하늘색) | `folder` / `folderBack` / `folderEdge` / `folderGlyph` | #74BDF7 / #55A3EA / #3A86D2 / #3C8BD6 |
 | 종이 | `paper` / `paperLine` / `paperEdge` | #FFFFFF / #D9DDE7 / #C3C9D6 |
 | 피부(중립) | `skin` / `skinShade` / `skinLine` / `nail` | #F7CBA6 / #EDB48A / #C98A62 / #FCE6D6 |
@@ -50,15 +50,15 @@ site/dev/gallery.html   개발용 갤러리 (배포 제외): 모든 이름을 64
 
 | 항목 | 약속 |
 |---|---|
-| 캔버스 | 가로 **640** viewBox가 기본(작은 사진은 400×300). 세로는 300~460. 레슨 카드(`.story-art`)는 높이 최대 340px라 **가로:세로 ≈ 1.4~2**가 가장 크게 보여요 |
+| 캔버스 | 가로 **640** viewBox가 기본(작은 사진은 400×300). 세로는 300~460. 레슨 카드(`.story-art`)는 화면 높이에 따라 최대 300~520px로 바뀌며 **가로:세로 ≈ 1.4~2**가 가장 크게 보여요 |
 | 선 굵기 (`STROKE`) | 머리카락 1 · 가는 1.5 · 기본 2 · 굵은 3 · 연결선 3 · 화살표 3.5 · 강조 테 3 |
 | 모서리 (`RADIUS`) | xs 4 · sm 8 · md 12(창) · lg 18(카드) · xl 26(큰 판) |
-| 그림자 | 카드: 아래로 4~6px 반투명 판(`card({ lip })`, 사이트 `--shadow`와 같음) · 창/기기: `softShadow()` filter · 바닥: `groundShadow()` |
+| 그림자 | 카드: 아래로 4~6px 반투명 판(`card({ lip })`, 그림 내부에만 적용) · 창/기기: `softShadow()` filter · 바닥: `groundShadow()` |
 | 글자 (`TYPE`) | 제목 26 · 라벨 20 · 본문 18 · 캡션 16 · 작은 14 · 아주 작은 12. **viewBox 640 기준 14 미만은 꼭 필요할 때만**(360px 화면에서 약 8px) |
 | 글꼴 | `svg()`가 루트에 사이트 글꼴(`FONT`)을 넣어요. 코드·경로·명령은 `mono: true`(`MONO`) |
 | 글자 이어 붙이기 | 글자 바로 뒤에 다른 조각(›, /, 밑줄, 커서)을 `textWidth`로 이어 붙일 땐 `text(…, { fit: true })`(또는 `fit: 폭`). 기기마다 글꼴 폭이 달라도 틈이 고르게 돼요. 가능하면 같은 `<text>` 안 `<tspan>`으로 이어 쓰는 게 제일 좋아요 |
 | 아이콘 크기 | 폴더/파일 48~96, 앱 32~64, 선 아이콘 16~32 |
-| 강조 | `highlight: true` → 보라 테 + 연한 보라 바탕(아이콘+라벨을 함께 감쌈). Finder 선택 모양은 `selected: true`(회색 판 + 파란 이름표) |
+| 강조 | `highlight: true` → 파란 테 + 연한 파란 바탕(아이콘+라벨을 함께 감쌈). Finder 선택 모양은 `selected: true`(회색 판 + 파란 이름표) |
 
 ## 4. 좌표 약속 (kit 공통)
 
@@ -161,3 +161,22 @@ export default {
 - `macbook`은 앞에서 본 모습이라 옆면 단자가 직접 안 보여요. 이름표는 옆 모서리를 가리키고, `highlight: 'port-left'·'port-right'`면 옆면 돋보기 카드가 나와요
   (M2 이후 맥북 에어: 왼쪽 MagSafe + USB-C 2개, 오른쪽 이어폰 단자, 스피커는 화면 아래 힌지 쪽).
 - 손 그림은 오른손 하나(위에서 본 모습). 엄지+세 손가락(앱·데스크탑 보기) 제스처는 아직 없어요.
+
+## 10. 학습 홈과 탐색 아이콘
+
+- [홈 표지](../site/assets/macbook.webp)는 내장 이미지 생성 도구로 만든 2172×724 픽셀 그림을 WebP로 변환한 파일이다. 외부 이미지 요청은 없다. 왼쪽의 제목과 학습 버튼은 HTML이라 진도에 맞춰 바뀐다. 좁은 화면에서는 그림을 아래로 내려 글자와 겹치지 않게 한다.
+- [픽셀 아이콘](../site/js/ui/pixels.js)은 유닛·깃발·번개를 직접 그린 SVG다. [깜빡이](../site/js/ui/mascot.js)는 120×140 좌표의 픽셀 모니터로, 설명 그림과 힌트의 안내 역할을 맡는다. [선 아이콘](../site/js/ui/icons.js)은 내비게이션과 버튼에 쓴다.
+- 표지와 아이콘이 장식으로 쓰일 때는 보조 기술이 그림 이름을 반복해서 읽지 않도록 한다. 레슨 그림은 제목과 설명을 두고 [그림 확대](../site/js/ui/figure.js)에서 원본 SVG를 옮겨 보여 준다.
+
+유닛 5의 아이콘 편집기는 [기본 그림](../site/js/core/bitmap.js)의 9×8 격자를 쓴다. [픽셀 편집기](../site/js/ui/steps/pixel-editor.js)와 설명 그림의 하트는 같은 행 데이터를 사용한다.
+
+표지 생성에 사용한 프롬프트
+
+```text
+Use case: stylized-concept.
+Asset type: ultra-wide panoramic banner artwork, 3:1, for a premium Korean MacBook learning website for young teens. Artwork ONLY, no text and no mockup.
+Create a gorgeous, meticulously art-directed sunny 16-bit pixel art landscape, as in a lovingly crafted nostalgic indie adventure. Crisp square pixel edges and pixel clusters, coherent medium pixel grid (around 560 × 186 logical pixels), clean limited-color ramps, NO anti-aliasing or brush strokes. Fresh daytime sky blue, periwinkle blues, paper white, bright spring greens. Luminous, confident and uncluttered.
+Composition is essential. The LEFT 47 percent must be very open, entirely empty light powder sky blue for later dark text, just a very subtle sky gradient. There is a narrow strip of grassy ground with a few daisy pixels along the very bottom edge, only 7% high at left. All interest and contrast is on the RIGHT HALF.
+Focal point: One LARGE silver open modern MacBook Air laptop on a sunlit grassy hill at x=73% y=52%, angled in a slight 3/4 view facing a little to the left so you see its screen, chic thin silver metal base and charcoal keyboard with neat rows and a generous trackpad. Sharp dark navy pixel outlines. Laptop takes up 29% of the overall image WIDTH and about 68% of the overall image HEIGHT, fully inside the image with breathing room above and below. The screen has a saturated cobalt blue desktop wallpaper with two soft electric blue diagonal waves, and one centered dark navy terminal window with a pale top bar, 3 tiny colored dots at left, and a bright white large pixel prompt symbol ">_" inside it. A chunky white pixel arrow cursor with a dark outline overlapping the lower right of the laptop screen. A small floating golden yellow pixel folder to the upper left of the laptop, and 3 tiny gold four pointed sparkle pixels in the air around it.
+Behind the laptop ONLY on the right, atmospheric layers of blue and turquoise distant mountains, lovely puffy white pixel clouds highlighted by sun with periwinkle shadows, sparse evergreen trees and lush bushes at the far right edge, a few yellow and white wildflowers in the bright grass. A tiny flock of pixel birds far away. Keep left airy and almost empty, and right beautifully detailed. Full-bleed illustration to the edges. No UI layout, letters, branding, logos, watermark, label, button, readable words, characters, people, animals or faces.
+```

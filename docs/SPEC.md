@@ -1,7 +1,6 @@
 # learn-macbook — 기술 명세 (SPEC)
 
-저장소/프로젝트 이름: **learn-macbook**. 로고는 터미널 프롬프트 모양 `~/learn-macbook %`(깜빡이는 커서)에
-한국어 부제 "깜빡이와 함께 배우는 맥북과 컴퓨터"를 붙인다.
+저장소 이름과 진도 저장 키에는 **learn-macbook**을 유지한다. 화면의 서비스 이름은 **MacBook Lab**이며, 픽셀 모니터 모양의 로고를 사용한다. 첫 방문에는 프로필 등록 없이 바로 학습 홈을 연다.
 
 초등 고학년~예비 중학생이 맥북 사용법, 파일·폴더 개념, 터미널, 컴퓨터·인터넷 기초 개념, 안전한 디지털 생활,
 알고리즘적 사고를 익히게 돕는 **정적 웹사이트**.
@@ -21,9 +20,13 @@
 site/                      ← 배포 루트 (S3에 그대로)
   index.html
   favicon.svg
+  404.html
+  assets/macbook.webp      학습 홈 표지
   css/
     base.css               디자인 토큰, 리셋, 타이포그래피
-    app.css                레이아웃, 공통 컴포넌트(카드, 버튼, 배지, 지도)
+    app.css                공통 컴포넌트, 레슨 플레이어, 복습·배지·보호자
+    home.css               학습 홈, 헤더, 코스와 대화상자
+    robot.css              로봇 미션
     steps.css              스텝 렌더러들(story/quiz/real/sort)
     terminal.css           터미널 + 나무 그림(fs-view)
     widgets.css            finder-sim, 키보드, 코드 놀이터, 팝업 창
@@ -32,23 +35,27 @@ site/                      ← 배포 루트 (S3에 그대로)
     core/
       dom.js               h(), escapeHtml(), $, $$, fmt()
       events.js            Emitter
+      bitmap.js            픽셀 그림 크기, 기본 모양과 저장 형식 검사
       store.js             진도/XP/배지/설정 (localStorage)
       router.js            해시 라우터
       sound.js             WebAudio 효과음 (설정으로 끄기)
       speech.js            say 명령용 speechSynthesis 래퍼
     ui/
       layout.js            상단 바(로고, 이름, XP/레벨, 메뉴)
-      onboarding.js        첫 방문: 깜빡이 인사, 닉네임 입력
-      map.js               탐험 지도(유닛/레슨 목록)
+      profile.js           선택형 별명과 경험치
+      map.js               학습 홈, 이어 하기, 유닛과 레슨 목록
+      dialog.js            공용 네이티브 대화상자
+      figure.js            설명 그림 확대
+      icons.js pixels.js   선 아이콘과 픽셀 그림
       lesson-player.js     레슨 실행기 (스텝 하나씩)
       mascot.js            깜빡이 SVG + 말풍선
       badges.js            배지 모음 페이지
       review.js            복습 퀴즈 페이지
-      playground.js        자유 터미널 놀이터 페이지
+      playground.js        터미널 연습실과 주제별 저장
       parents.js           보호자 안내 페이지
       steps/
         index.js           type → renderer 등록부
-        story.js quiz.js terminal.js finder.js keyboard.js code.js real.js sort.js
+        story.js quiz.js terminal.js finder.js keyboard.js code.js real.js sort.js robot.js
     terminal/              ← DOM 없는 순수 로직 (node 테스트 가능)
       vfs.js               가상 파일 시스템
       parser.js            명령줄 토크나이저 (따옴표, \, ~, *, >, >>)
@@ -62,6 +69,7 @@ site/                      ← 배포 루트 (S3에 그대로)
       finder-sim.js        Finder 흉내 GUI
       mac-keyboard.js      맥 키보드 그림 + 키 입력 감지
       html-playground.js   HTML 편집기 + 미리보기
+      robot.js             격자와 로봇 명령 시뮬레이션
       popup-window.js      open 명령이 띄우는 가짜 창(텍스트 편집기/브라우저/Finder)
     art/
       index.js             art(name, opts) → SVG 문자열 레지스트리
@@ -101,27 +109,26 @@ docs/
 - 한/영(입력 소스) 안내 문구는 사이트 어디서나 같게: "caps lock 키를 짧게 눌러 한/영을 바꿔요 (안 되면 control + 스페이스 바).
   메뉴 막대의 A/한 표시로 확인해요." 키 이름은 Apple 한국어 표기처럼 소문자: command ⌘, option ⌥, control ⌃, shift ⇧,
   caps lock ⇪, return, delete, esc, tab, 스페이스 바. 코드에서는 `ui/steps/quiz.js`의 `INPUT_SOURCE_TEXT`(이 문장 그대로)를
-  가져다 쓴다(온보딩·키보드 스텝·보호자 화면). 홈 폴더(`~`)는 UI에서도 '홈 폴더'라고 부른다('집'은 비유로만).
+  가져다 쓴다(키보드 스텝·보호자 화면). 홈 폴더(`~`)는 UI에서도 '홈 폴더'라고 부른다('집'은 비유로만).
 
-## 3. 디자인 시스템 (base.css 토큰)
+## 3. 디자인과 접근성
 
-```
---bg: #FFF8EE (따뜻한 크림)      --surface: #FFFFFF      --ink: #1F2330      --ink-soft: #5B6170
---brand: #5B5BF7 (보라파랑)       --brand-ink: #FFFFFF
---ok: #1FB57A  --warn: #FFB020  --bad: #F0506E  --info: #2D9CDB
---u-colors: 유닛별 강조색은 콘텐츠의 unit.color 사용
---radius: 18px  --radius-sm: 10px  --shadow: 0 6px 0 rgba(31,35,48,.12) (도톰한 카드 느낌)
---font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif
---mono: "SF Mono", ui-monospace, Menlo, Monaco, "D2Coding", monospace
-터미널: 배경 #1E1E2E, 글자 #E6E6F0, 프롬프트 사용자 #7FE0A8, 경로 #8AB4FF, 오류 #FF8FA3
-```
-버튼: 큰 둥근 버튼, 누르면 살짝 내려가는(translateY) 피드백. 정답 시 초록 반짝임, 오답 시 좌우 흔들림.
+공통 색과 글자 크기는 `site/css/base.css`, 유닛별 강조색은 `unit.color`에서 관리한다. 학습 홈은 1120px 폭의 표지와 카드 3열을 기본으로 하고, 창 폭이 줄면 2열, 1열로 바뀐다. 목록 보기와 카드 보기 중 고른 방식은 저장한다. 세부 그림 규칙은 [ART.md](ART.md)에 있다.
+
+| 항목 | 기본값 |
+|---|---|
+| 배경, 카드와 글자 | `#f7f9fc`, `#fff`, `#14213e` |
+| 기본 강조, 강조 글자 | `#255fea`, `#164dc9` |
+| 성공, 주의, 오류 | `#109669`, `#f3ae25`, `#e04360` |
+| 터미널 배경과 글자 | `#141f33`, `#e6e6f0` |
+| 모서리 | 9px, 14px, 20px |
+| 글꼴 | 시스템 글꼴, Apple SD Gothic Neo, 한국어 대체 글꼴. 명령과 경로는 SF Mono 등 고정폭 글꼴 |
+
+아이콘 단독 버튼은 접근 가능한 이름을 둔다. 색에만 의존하지 않고 진도, 정오답, 잠금을 기호나 글로도 알린다. 프로필·레슨 목록·확대 창은 `dialog`를 사용한다. 사용자가 직접 움직임을 줄이거나 운영체제에서 줄이도록 선택하면 그 설정을 존중한다.
 
 ## 4. 마스코트 — 깜빡이
 
-터미널의 깜빡이는 커서(▮)를 닮은 캐릭터. 둥근 직사각형 몸통, 큰 눈 두 개, 가끔 눈을 깜빡인다.
-`mascot.js`: `mascotSvg({ mood: 'happy'|'think'|'wow'|'oops'|'cheer', size })`, `say(el, text, mood)`.
-말풍선은 스텝의 `say` 필드로 쓴다.
+모니터를 닮은 픽셀 캐릭터다. `mascotSvg({ mood, size })`의 표정은 `happy`, `think`, `wow`, `oops`, `cheer`, `sleep` 중 하나다. 레슨의 `say`는 이미 본 설명의 반복을 피하고 아이가 직접 생각할 질문이나 실습 팁을 전한다.
 
 ## 5. store (core/store.js)
 
@@ -130,33 +137,37 @@ import { createStore } from './store.js'
 const store = createStore({ storage: window.localStorage })   // node 테스트에선 메모리 어댑터
 store.state            // 읽기 전용 스냅샷
 store.on('change', fn)
-store.setProfile({ nickname, username })   // username: 놀이터 터미널 프롬프트용 영문 소문자, 기본 'me' (보호자 페이지에서 바꿈). 레슨 속 터미널·Finder는 언제나 'me'
+store.setProfile({ nickname, username, pixelIcon })   // username: 연습실 터미널 프롬프트용 영문 소문자, 기본 'me' (보호자 페이지에서 바꿈). 레슨 속 터미널·Finder는 언제나 'me'
 store.stepDone(lessonId, stepIndex, { xp = 0 })        // 레슨 안 진행 위치 저장
 store.recordAnswer(questionKey, correct, firstTry)     // 복습용 기록 (Leitner 상자 1~5)
 store.completeLesson(lessonId, { stars })              // 별 1~3, 완료 보너스 XP
-store.lessonState(lessonId) → { step, done, stars }
-store.isUnlocked(unit, lessonIndex, units) → boolean   // 순서대로 열림 (보호자 '모두 열기' 설정 시 전부)
+store.setPosition(lessonId, stepIndex)               // pos와 마지막 레슨 ID 저장
+store.lessonState(lessonId) → { step, pos, done, stars }
+store.isUnlocked(units, unitIndex, lessonIndex = 0) → boolean
 store.addXp(n)  store.level() → { level, title, xp, next }
 store.awardBadge(id) → boolean(새로 받았는지)
-store.settings / store.setSetting(key, value)          // sound, unlockAll, reducedMotion
+store.settings / store.setSetting(key, value)          // sound, speech, unlockAll, reducedMotion, listView
 store.exportCode() → string   store.importCode(str)   store.reset()
 ```
-저장 키: `learn-macbook.v1`. 스키마 버전 필드 포함, 손상 시 안전하게 초기화.
+진도는 `learn-macbook.v1`에 저장한다. 같은 스키마의 예전 데이터는 새 필드를 기본값으로 채워 읽는다. 저장이 막히거나 용량이 부족하면 `store.canSave`와 `storage` 이벤트로 안내한다. 이때도 메모리에서 학습하고 진도 코드를 만들 수 있다. 진도 코드에는 프로필과 설정이 들어가며 연습실 파일과 명령 기록은 빠진다. 연습실은 `learn-macbook.playground.v1`에 이름과 주제를 나누어 저장한다.
 
-깜짝 스티커: 예고 없이 가끔(특정 레슨 완료, 첫 오류 극복, 첫 `say` 사용 등) 스티커를 준다. 스티커 목록은
-`content/stickers.js`, 받은 기록은 `store.awardBadge('sticker-<id>')`와 같은 저장소(별도 XP 없음)로 관리.
-복습: 지도 화면에 '오늘의 복습 3장' 카드(`store.reviewQueue(3)`) — 퀴즈 키로 원래 퀴즈를 다시 낸다.
+학습 홈은 마지막에 선택한 미완료 레슨, 같은 유닛의 다음 레슨, 순서상 처음인 미완료 레슨 중 열려 있는 것을 안내한다. 기본적으로 앞 레슨 또는 직전 유닛을 완료해야 시작할 수 있다. `openFromStart`가 있는 유닛 8은 첫 레슨을 바로 시작할 수 있다. 완료한 레슨은 다시 열 수 있다. 보호자의 ‘모든 레슨 열기’도 지원한다.
 
-XP 규칙: story +5, quiz 첫 시도 정답 +10 / 재시도 정답 +4, terminal·finder·keyboard·code 미션 1개당 +10,
-sort +10, real +20, 레슨 완료 +20, 유닛 완료(배지) +50.
-레벨(누적 XP): 0 새싹 탐험가 · 300 클릭 탐험가 · 1150 폴더 탐험가 · 2400 터미널 견습생 · 3200 컴퓨터 박사 ·
-3800 터미널 마법사 · 4700 인터넷 항해사 · 5400 디지털 지킴이 · 6300 맥북 마스터.
-(지도 순서대로, 각 유닛을 끝냈을 때 최대 누적 XP의 약 85%. 전체 최대는 약 7500 XP.)
+- `content/stickers.js`의 깜짝 스티커는 XP를 추가하지 않는다. 예전 시간대 스티커는 획득 기록만 유지한다.
+- 오늘의 복습은 `lessonId#stepIndex`에 해당하는 퀴즈 중 유효한 문제를 골라 최대 3개만 보여 준다. 오답은 기억 단계 1로 돌아가며 첫 시도 정답은 최대 5까지 한 칸 올라간다. 단계가 낮은 문제, 동점이면 오래된 문제부터 낸다. 복습은 XP를 중복 지급하지 않는다.
+- 단계별 XP는 설명 5, 퀴즈 첫 시도 성공 10 또는 재도전 성공 4, 터미널·Finder·키보드·HTML·로봇 미션당 10, 분류 10, 실제 기기 실습 20이다. 한 단계의 보상은 한 번만 준다. 레슨 첫 완료는 20, 유닛 배지는 50이다.
+- 누적 XP 기준과 레벨 이름은 `core/store.js`의 `LEVELS`에 정의한다. 최대 누적 XP는 `npm run check`로 계산한다.
 
-## 6. 라우팅 (core/router.js) — 해시 라우팅이라 CloudFront 재작성 규칙 불필요
+## 6. 해시 라우팅
 
-`#/` 지도 · `#/lesson/<lessonId>` 레슨(진행 위치에서 재개) · `#/lesson/<lessonId>/<stepNo>` 특정 스텝 ·
-`#/playground` 놀이터 · `#/review` 복습 · `#/badges` 배지 · `#/parents` 보호자 안내.
+| 주소 | 화면 |
+|---|---|
+| `#/` | 학습 홈 |
+| `#/lesson/<lessonId>` | 마지막으로 본 단계부터 재개 |
+| `#/lesson/<lessonId>/<stepNo>` | 1부터 시작하는 단계 번호. 기본 설정에서 미완료 레슨은 도달한 단계까지만 이동 |
+| `#/playground` | 터미널 연습실 |
+| `#/review`, `#/badges` | 오늘의 복습, 내 배지 |
+| `#/parents`, `#/parents/settings`, `#/parents/progress` | 보호자용 학습 안내, 설정, 진도 관리 |
 
 ## 7. 콘텐츠 스키마
 
@@ -164,26 +175,27 @@ sort +10, real +20, 레슨 완료 +20, 유닛 완료(배지) +50.
 // content/units/u2-files.js
 export default {
   id: 'files',                 // 고유, kebab-case
-  no: 2,                       // 지도에 보이는 번호
+  no: 2,
   title: '파일과 폴더',
-  subtitle: '컴퓨터 속 물건 정리법',
+  subtitle: 'Finder로 파일을 만들고 정리하기',
   emoji: '📁',
-  color: '#FFB020',
-  badge: { id: 'badge-files', name: '폴더 정리왕', emoji: '🗂️', desc: '파일과 폴더를 마스터했어요' },
+  color: '#E19415',
+  challenge: '사진과 보고서가 뒤섞인 폴더를 어떻게 정리할까요?',
+  badge: { id: 'badge-files', name: '파일 정리 전문가', emoji: '📁', desc: '이제 파일과 폴더를 만들고, 옮기고, 정리할 수 있어요' },
   lessons: [ {
-    id: 'files-1-what-is-file', // 전역 고유
-    title: '파일이 뭘까?',
-    summary: '한 줄 소개',
-    minutes: 7,                 // 한 레슨은 5~8분 (짧게!)
-    standards: ['CSTA MS-DAT-DC-22', '2022 정보: 컴퓨팅 시스템'],  // 보호자 화면에만 보이는 표준 연결 태그
+    id: 'files-1-what',         // 전역 고유
+    title: '파일과 폴더의 차이',
+    summary: '글과 사진을 파일로 저장하고 폴더로 나누는 이유를 알아봐요.',
+    minutes: 6,
+    standards: ['CSTA 2017 1A-DA-05'], // 보호자용 참고 태그
     pair: false,                // true면 '보호자와 함께' 표시 (짝 미션)
     steps: [ /* Step */ ],
   } ],
 }
 ```
 
-교육 설계 원칙 (조사 근거: docs/CURRICULUM.md):
-- 레슨 하나 = 그림 1장 + 개념 1개 + 실습 1개 + 확인 퀴즈 2~3문항, 5~8분. 한 화면 글은 3문장 안팎.
+[학습 설계 원칙과 전체 목록](CURRICULUM.md)
+- 레슨 하나에 그림, 설명, 직접 하는 활동과 퀴즈 2~5문제를 두며 예상 시간은 6~9분이다. 한 화면 글은 3문장 안팎.
 - **구체성 사라지기**: 실물 그림(집·방·주소) → Finder 화면 → 나무 그림 → 경로 글자 → 터미널 명령, 같은 그림 언어 유지.
 - 경로의 주 비유는 **집 주소**(한국 주소는 큰 곳→작은 곳 순서라 `/Users/이름/Documents`와 같은 방향).
   전체 구조는 '거꾸로 선 나무/가계도', `..`은 '부모 폴더'. 비유가 깨지는 지점(cd는 폴더가 아니라 '내 위치'를 옮김)도 짚는다.
@@ -198,18 +210,22 @@ ArtRef = `'name'` | `{ name, opts }` | `{ svg: '<svg …>' }`.
 
 ### 7.1 story — 설명 카드
 `{ type:'story', title, body, art?, say?, tip? }` → 바로 '다음' 가능.
-카드마다 🔊 읽어 주기 버튼(speechSynthesis, ko-KR)이 있어 글 읽기 부담을 줄인다(설정으로 끄기).
-- `art`가 있으면 900px 넘는 화면에서 [그림 | 글] 2열이고 그림 칸이 더 넓다(무대 최대 1180px, 그림 높이는 화면 높이에 맞춰
-  300~520px). 1280×820에서 제목·본문·깜빡이 말풍선이 스크롤 없이 보이게 맞춘 값이다. 900px 이하는 위아래(그림 최대 36vh·340px).
+- 설명에는 음성 읽기를 지원하는 브라우저와 설정에서 ‘읽어 주기’ 버튼이 표시된다. `narrationFor`는 교재의 단축키와 경로 기호를 풀어 읽고, 별명 자리에는 항상 ‘탐험가’를 넣는다. 브라우저가 제공하는 같은 언어의 기기 음성을 먼저 고른다.
+- 그림이 있으면 900px 넘는 화면에서 그림과 글을 나란히 둔다. 무대 폭은 최대 1120px이고 그림 높이는 300~520px 안에서 조정한다. 좁은 화면에서는 그림을 위에 둔다.
+- 설명·퀴즈·실제 맥 실습의 그림은 클릭하거나 키보드로 선택하여 75~250%로 확대할 수 있다.
+- 유닛 5의 `experiment: 'pixels'`는 9열 8행의 두 색 그림을 편집한다. 한 칸씩 누르거나 방향키와 스페이스 바로 바꾼다. 선택적으로 프로필에 적용하면 `profile.pixelIcon`에 왼쪽 위부터 행 단위로 읽은 72자리 0/1 문자열을 저장한다. 9바이트는 압축 없이 비트 단위로 붙였을 때의 색 정보량이다. 실제 저장소의 JSON 문자열과는 크기가 다르다.
+- 유닛 8의 `experiment: 'weather'`는 구성 비율을 조절하는 슬라이더가 있는 그림이다. 예문 개수를 바꾸면 빈도, 예측 결과, 동점 표시를 다시 그린다.
 
 ### 7.2 quiz — 확인 퀴즈
 ```js
-{ type:'quiz', kind:'choice', question, choices:[...], answer: 1, explain, hint?, art? }
-{ type:'quiz', kind:'ox', question, answer: true, explain }
-{ type:'quiz', kind:'order', question, choices:[...], answer:[2,0,1], explain }  // 올바른 순서의 choices 인덱스
-{ type:'quiz', kind:'input', question, answer:['ls','ls -G'], explain, placeholder? } // 공백 정리 후 비교, 대소문자 구분
+{ type:'quiz', kind:'choice', question, choices:[...], answer: 1, hint, explain, art?, fixedOrder? }
+{ type:'quiz', kind:'ox', question, answer: true, hint, explain }
+{ type:'quiz', kind:'order', question, choices:[...], answer:[2,0,1], hint, explain, joinPath? }  // 올바른 순서의 choices 인덱스
+{ type:'quiz', kind:'input', question, answer:['ls','ls -G'], hint, explain, placeholder? } // 공백 정리 후 비교, 대소문자 구분
 ```
-틀리면 흔들림 + 힌트, 다시 시도 가능. 정답이면 explain 보여주고 다음 가능. 첫 시도 정답 여부를 기록(별·복습).
+틀리면 해당 문항의 힌트를 보고 다시 시도한다. 정답이면 해설을 읽고 다음으로 갈 수 있다. 별과 복습을 위해 첫 시도의 정답 여부를 기록한다.
+
+복습할 때는 완료한 횟수에 따라 하나 고르기의 보기 위치와 순서 맞추기의 초기 배열이 달라진다. 숫자 순서나 그림의 A~D처럼 원래 배치가 중요한 보기는 `fixedOrder: true`로 둔다. 질문, 해설, 그림은 복습에서도 앞 단계 없이 이해할 수 있게 작성한다.
 퀴즈 키: `${lessonId}#${stepIndex}`.
 
 - 선택 필드 `code: true | false | [true, false, null, …]` — 보기를 코드 글꼴(고정폭)로 보일지. `true`/`false`는 모든 보기,
@@ -223,7 +239,8 @@ ArtRef = `'name'` | `{ name, opts }` | `{ svg: '<svg …>' }`.
   그 밖(2·4개)은 2칸. 단 띄어쓰기 없는 긴 낱말(`www.example.com`처럼 한글 7~8자 폭을 넘고 `/`가 없는 것)이 있으면 900px
   넘는 화면에서만 2칸(좁으면 한 줄에 하나), 한글 12자 폭을 넘으면 늘 한 줄에 하나(`cols-2-wide` / `is-list`).
   좁은 칸에서 낱말이 쪼개지지 않게 하려는 규칙이에요.
-- `art`: 보기가 한 줄에 하나인(`is-list`) choice 퀴즈이고 그림이 너무 가로로 길지 않으면(가로:세로 < 2.2, `artAspect`)
+- 순서 맞추기는 폭이 690px 이상일 때 보기와 고른 순서를 나란히 보여 준다. 틀리면 앞에서 맞힌 부분을 남기고 처음 틀린 곳부터 다시 고를 수 있다. `joinPath: true`는 파일 경로 만들기에 쓴다. 고른 조각을 그대로 이은 경로를 출력하고 처음 틀린 조각에 밑줄을 긋는다.
+- `art`: 보기가 한 줄에 하나인(`is-list`) choice 퀴즈 또는 경로 만들기이고 그림이 너무 가로로 길지 않으면(가로:세로 < 2.2, `artAspect`)
   퀴즈 칸이 820px 넘을 때 [그림 | 질문·보기] 2열(그림은 칸 위에 붙어 있음, 무대 최대 1080px). 그 밖에는 그림을 위에 두고
   높이를 화면 높이에 맞춰 170~320px로 줄여 보기가 첫 화면에 들어오게 한다.
 - input: 대소문자만 틀리면 "명령 이름과 옵션은 대소문자를 가려요(맥의 파일·폴더 이름은 대부분 같게 봐 줘요)" 안내,
@@ -261,7 +278,7 @@ ArtRef = `'name'` | `{ name, opts }` | `{ svg: '<svg …>' }`.
   최소 240px(힌트를 펼치는 동안은 170px). 그림 머리의 `↔ 그림 크게`를 누르면 [나무 그림 | 미션 카드 위 · 터미널 아래]로 바뀌어
   그림이 왼쪽 칸 전체를 쓴다(`↩ 원래대로`로 복귀, 고른 배치는 페이지를 새로 열 때까지 다음 터미널 스텝에도 이어짐).
   900px 이하에서는 미션 카드 → 터미널 → 그림(접기 가능) 순서 1열이고 `↔ 그림 크게`는 숨긴다.
-  터미널·Finder·코드·키보드 스텝은 무대 위아래 여백을 줄인다(`.stage-wrap.is-wide`).
+  터미널·Finder·코드·키보드·로봇 스텝은 무대 위아래 여백을 줄인다(`.stage-wrap.is-wide`).
 - 나무 그림은 처음에 그림 칸에 맞춰 크기를 고른다(§9 fs-view). 깊은 폴더에서 시작하면 지금 위치와 그 안의 항목이 보이게 스크롤한다.
 
 check 컨텍스트 `ctx`:
@@ -320,7 +337,7 @@ FinderAction = { op:'open', path } | { op:'newFolder', in, name } | { op:'rename
 ```js
 { type:'code', title, body, starter:'<h1>안녕!</h1>', tasks:[{ goal, hint, check:(ctx)=>bool, solution:'<전체 코드>' }] }
 ```
-왼쪽 편집기(textarea, 탭 들여쓰기, 줄 번호), 오른쪽 미리보기 iframe(`sandbox="allow-scripts"`, srcdoc).
+왼쪽 편집기(textarea, 탭 들여쓰기, 줄 번호), 오른쪽 미리보기 iframe(`sandbox="allow-scripts"`, `sandbox/frame.html`).
 ctx = { code, dom }  (dom = DOMParser로 파싱한 Document. iframe 내부에는 접근하지 않는다).
 미션 카드는 터미널 스텝과 같은 과제 판(§7.3). 스텝 높이는 화면 높이 − 206px(520~800px), 1100px 이하에서는 위아래로 쌓는다.
 
@@ -328,13 +345,11 @@ ctx = { code, dom }  (dom = DOMParser로 파싱한 Document. iframe 내부에는
 ```js
 { type:'real', title, body, art?, steps:['Spotlight(⌘ Space)를 열어요', …], typeIt?:['pwd','ls'], copy?:['복사해도 되는 글'], checklist:['터미널을 열었어요', …] }
 ```
-체크리스트를 모두 체크하면 complete. **실제 터미널 명령은 `typeIt`**(복사 버튼 없음, "직접 쳐 보세요")으로 보여 준다 —
-웹에서 복사한 명령을 터미널에 붙여넣으면 macOS가 경고를 띄우고, 손으로 치는 것이 학습에도 좋다. `copy`는 명령이 아닌 것(글, 주소)만.
-선택 필드 `verify: { label:'터미널에 나온 pwd 결과를 붙여 넣어요', pattern:'^/Users/[a-z0-9._-]+/Desktop/탐험대$', example:'/Users/me/Desktop/탐험대', explainFail:'…' }`
-가 있으면 실제 터미널 출력을 붙여 넣어 확인해야 complete(정규식 문자열, 앞뒤 공백 무시, 여러 줄이면 아무 줄이나 맞으면 통과).
-verify의 선택 필드 `emptyText`(빈 칸으로 확인을 눌렀을 때 글, HTML), `placeholder`(입력 칸 안내 글)로 문구를 바꿀 수 있다.
-기본 문구(label·placeholder·빈 칸·실패 안내)는 `typeIt`이 있으면 '터미널 결과' 말투, 없으면 메모 앱 등 어디에나 맞는 중립 말투다.
-`pair: true`인 real 스텝은 '보호자와 함께' 띠를 보여 준다.
+실제 맥 실습은 체크리스트와 선택 필드 `verify`를 모두 확인하면 완료된다. 레슨 또는 단계에 `pair: true`가 있으면 ‘보호자와 함께’ 표시가 나타난다.
+
+- `typeIt`은 직접 입력할 글이다. 실제 터미널 명령은 복사 버튼을 두지 않는다. `copy`는 명령이 아닌 연습 문구에만 쓴다.
+- `checkAfter: { pwd: '새로 만든 폴더에 있는지 보호자와 확인하세요.' }`는 위치 확인 뒤에 다음 명령과 체크리스트, 입력란을 보여 준다. 사이트가 실제 맥의 상태를 읽거나 확인하는 기능은 없다.
+- `verify: { label: '위치를 확인할 때 쓴 명령은?', pattern: '^pwd$', example: 'pwd', explainFail: '…' }`처럼 개인정보가 없는 짧은 답만 받는다. 공백을 제거한 각 줄 중 하나가 정규식과 일치하면 통과한다. `emptyText`와 `placeholder`로 빈칸 안내와 입력 예시를 바꿀 수 있다.
 - `tip`: 팁 상자(HTML 문자열 또는 문자열 배열 — 여러 개면 상자도 여러 개). story의 tip과 같은 모양으로 순서·명령 아래에 보인다.
 - `sideBySide`: '🪟 브라우저와 터미널을 나란히 놓는 법' 접는 안내. 기본은 터미널을 쓰는 스텝(`typeIt`이 있거나
   title·body·steps·checklist에 '터미널'이 나올 때)에서만 보이고, `true`면 늘 보이고 `false`면 늘 숨긴다.
@@ -355,8 +370,11 @@ verify의 선택 필드 `emptyText`(빈 칸으로 확인을 눌렀을 때 글, H
 바구니 이름은 띄어쓰기에서만 줄을 바꾸고(낱말이 안 쪼개짐), 칸이 좁으면 개수 표시(0/2)가 아랫줄로 내려간다.
 그래도 이름은 짧게(한 낱말 6자 안팎) 쓰는 것이 좋다.
 
-### 7.9 (삭제됨) Claude Code 체험
-범위에서 뺐다. 터미널 위젯의 일반 모드 훅(`enterMode`)은 남겨 두되 콘텐츠에서 쓰지 않는다.
+### 7.9 robot — 블록으로 로봇 움직이기
+
+`{ type: 'robot', title, grid, blocks, maxBlocks?, program?, solution, hint?, explain? }`
+
+`grid`에는 칸 수, 시작점과 방향, 깃발과 벽, 선택적으로 별의 위치를 지정한다. 이동, 회전, 반복, 조건 블록을 넣고 순서를 바꾸거나 뺄 수 있다. `program`을 주면 해당 프로그램으로 시작해 버그를 고치거나 빠진 블록을 채운다. `widgets/robot.js`가 실행 경로를 계산하고 `ui/steps/robot.js`가 현재 블록과 이동 경로를 표시한다. 별이 있을 때는 모두 모은 뒤 깃발에 도달해야 성공한다. 블록 상한은 중첩 블록을 포함한다.
 
 ## 8. 터미널 엔진 (terminal/*)
 
@@ -456,14 +474,14 @@ cp(-r) mv open(. 폴더 파일 -a) say clear history whoami date cal man help(�
   내보내는 순수 도우미: `buildTreeModel`, `layoutTree(root, { metrics, pack, maxRows })`, `treeWires(root, { metrics })`, `fitTree`, `nodesBox`, `cwdFocusBoxes`, `TREE`, `TREE_COMPACT`,
   `labelBreaks(name)`(Finder식 줄바꿈 조각: 확장자 앞, `_`·`-` 뒤 — `'줄넘기노래.mp3'` → `['줄넘기노래', '.mp3']`)와
   `finderLabel(name)`(그 조각 사이에 `<wbr>`을 넣은 노드 배열, finder-sim 아이콘 이름표와 Finder 모드 그림이 씀).
-  나무(위에서 아래로 뻗는 폴더 그림, 폴더=노란 폴더 아이콘, 파일=확장자별 아이콘·색), 현재 위치에
+  나무(위에서 아래로 뻗는 폴더 그림, 폴더=하늘색 폴더 아이콘, 파일=확장자별 아이콘·색), 현재 위치에
   깜빡이가 서 있음, 새로 생긴 노드는 '뿅' 애니메이션, 지워진 노드는 사라지는 애니메이션.
   숨김 파일(이름이 .으로 시작)은 흐리게 또는 숨김 토글. 노드가 많으면 접기/스크롤.
 - **finder-sim.js**: 7.4 참고. `new FinderSim(container, { vfs, cwd, onAction(action, ctx) })`, `perform(action)`.
 - **mac-keyboard.js**: `new MacKeyboard(container, { highlight:[], onCombo(combo), capture })`.
 - **html-playground.js**: `new HtmlPlayground(container, { starter, onChange(ctx) })`.
 - **popup-window.js**: `openWindow({ kind:'text'|'browser'|'finder'|'image', title, content | vfs+path, foot? })` —
-  사이트 위에 뜨는 맥 창 모양 대화상자, ⌘W/Esc/빨간 점/오른쪽 위 **'닫기 esc'** 버튼으로 닫기. browser 종류는 sandbox iframe(srcdoc).
+  사이트 위에 뜨는 맥 창 모양 대화상자, ⌘W/Esc/빨간 점/오른쪽 위 **'닫기 esc'** 버튼으로 닫기. browser 종류는 sandbox iframe(`sandbox/frame.html`).
   창의 종류 클래스는 `pw-kind-${kind}`(안쪽 `.pw-image`·`.pw-url` 같은 부품 클래스와 겹치지 않게). `foot`(문자열)을 주면 창 아래 안내 줄을 바꾼다
   (text 기본: '텍스트 편집기로 열었어요. 연습장이라 고칠 수는 없어요.'; Finder 훑어보기는 '훑어보기로 열었어요.').
 - **ui/steps/terminal.js** `createTaskPanel(step, ctx, { kicker?, showSay?, solutionView?, onUseSolution?, useLabel?, emptyText?, collapseLocked?, collapseDone? })`
@@ -474,8 +492,8 @@ cp(-r) mv open(. 폴더 파일 -a) say clear history whoami date cal man help(�
   카드(또는 카드를 담은 칸 `.sf-left`·`.sc-left`)가 스스로 스크롤되는 900px 넘는 화면에서는 머리와 힌트 줄이 위·아래에 붙고,
   가려진 내용이 있으면 그림자(`tp-more-above`/`tp-more-below`)로 알린다. 힌트를 펼친 동안 판에 `is-hinting`이 붙는다.
 - **ui/steps/* 렌더러 계약**: `(step, ctx) => { el, destroy?, ownsSay?, stageClass? }`. `stageClass`(문자열, 공백으로 여러 개)는
-  레슨 플레이어가 무대(`.stage`)에 붙인다 — 그림이 있는 story/real/quiz가 무대를 넓힐 때 쓴다(`is-story-art` 1180px ·
-  `is-real-art` 1120px · `is-quiz-art` 1080px).
+  레슨 플레이어가 무대(`.stage`)에 붙인다 — 그림이 있는 story/real/quiz가 무대를 넓힐 때 쓴다(`is-story-art` 1120px ·
+  `is-real-art` 1120px · `is-quiz-wide` 1080px).
 
 ## 10. 아트 (art/*)
 
@@ -503,9 +521,8 @@ cp(-r) mv open(. 폴더 파일 -a) say clear history whoami date cal man help(�
   스텝·과제에 화면이 쓰지 않는 키(오타 `hints`, story 가 아닌 곳의 `tips` 등)가 있으면 **경고**한다(`tip`은 story·real 에서 지원).
   Finder 흉내는 finder-sim `perform()`과 같게 `info`, `copy`(+`to`) 등 §7.4 의 op 를 모두 처리한다.
   모듈로 불러 쓸 수 있다: `{ finderApply, finderStart, runFinderStep, checkKeys, warnings, errors }`(직접 실행할 때만 검사를 돈다).
-- `npm run test:e2e` → Playwright(chromium)로 사이트를 띄우고 모든 레슨을 처음부터 끝까지 자동 완주
-  (퀴즈는 정답 클릭, 터미널은 solution 입력, finder는 perform, real은 체크) + 콘솔 오류 0개 확인 +
-  900px 이하 레이아웃 스크린샷. 드라이버(test/e2e/driver.mjs)는 '다음'을 누르기 전에 열린 팝업 창을 닫는다(`closePopups(page)` 내보냄).
+- `npm run test:e2e`는 Playwright Chromium에서 전체 레슨을 완주하고 콘솔 오류를 수집한다. 자동 완주는 일부 활동에 정답 주입 도우미를 쓰고 실제 맥 실습은 체크리스트와 예시 값으로 확인한다. 별도 테스트는 화면 키보드, 글 편집, 미로 수정, HTML 미리보기와 연습실을 사용자 조작으로 확인한다. 반응형 검사는 390·700·1280px에서 모든 단계를 연다.
+- `dev/gallery.html`은 수업 그림의 SVG 문법, 중복 ID, 제목, 글자 넘침을 검사한다. 개발용이므로 배포 대상에서 제외한다.
 
 ## 12. 배포
 

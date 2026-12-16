@@ -9,7 +9,7 @@ import { createTaskPanel } from './terminal.js'
 export default function renderCodeStep(step, ctx) {
   let pg = null
   const panel = createTaskPanel(step, ctx, {
-    kicker: '🧩 코드 미션',
+    kicker: '코드 미션',
     solutionView: (sol) => h('pre', { class: 'sc-sol' }, h('code', {}, String(sol))),
     useLabel: '이 코드로 바꾸기',
     onUseSolution: (sol) => {

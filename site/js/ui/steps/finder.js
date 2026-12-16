@@ -107,7 +107,7 @@ export const TIPS = [
 function finderTips(tips, foot) {
   const list = Array.isArray(tips) && tips.length ? tips : TIPS
   return h('section', { class: 'sf-tips card', 'aria-label': 'Finder 손놀림' },
-    h('h3', { class: 'sf-tips-title' }, '🖱️ Finder 손놀림'),
+    h('h3', { class: 'sf-tips-title' }, 'Finder 사용 팁'),
     h('dl', { class: 'sf-tips-list' }, list.map(([k, v]) => h('div', { class: 'sf-tip' }, h('dt', {}, h('kbd', {}, k)), h('dd', {}, v)))),
     h('p', { class: 'sf-tips-foot' }, foot || '파일을 폴더 위로 끌어다 놓으면 옮겨져요.'),
   )
@@ -147,7 +147,7 @@ export default function renderFinderStep(step, ctx) {
     return sol.path != null && absPath(sol.path) === absPath(action.path)
   }))
   const panel = createTaskPanel(step, ctx, {
-    kicker: '🗂️ Finder 미션',
+    kicker: 'Finder 미션',
     solutionView: (sol) => h('p', { class: 'tp-sol-text' }, describeAction(sol, vfs)),
     useLabel: '어디인지 보여 주기',
     onUseSolution: (sol) => {

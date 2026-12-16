@@ -3,6 +3,7 @@
 // 테스트:    createStore({ storage: memoryStorage(), now: () => fixedTime })
 
 import { Emitter } from './events.js'
+import { isPixelIcon } from './bitmap.js'
 
 export const STORAGE_KEY = 'learn-macbook.v1'
 export const SCHEMA_VERSION = 1
@@ -22,18 +23,18 @@ export const XP = Object.freeze({
 // 문턱은 각 유닛을 끝냈을 때 받을 수 있는 누적 XP의 약 85%예요 (다시 풀기·힌트로 조금 덜 받아도 닿게).
 // 레슨을 고치면 scripts/check-content.mjs 가 유닛별 누적 XP를 보여 줘요.
 export const LEVELS = Object.freeze([
-  { xp: 0, title: '새싹 탐험가', emoji: '🌱' },
-  { xp: 300, title: '클릭 탐험가', emoji: '🖱️' },
+  { xp: 0, title: '맥북 입문자', emoji: '🌱' },
+  { xp: 300, title: '단축키 탐험가', emoji: '🖱️' },
   { xp: 1150, title: '폴더 탐험가', emoji: '📁' },
   { xp: 2400, title: '터미널 견습생', emoji: '⌨️' },
   { xp: 3200, title: '컴퓨터 박사', emoji: '🧠' },
-  { xp: 3800, title: '터미널 마법사', emoji: '🪄' },
+  { xp: 3800, title: '터미널 전문가', emoji: '🪄' },
   { xp: 4700, title: '인터넷 항해사', emoji: '🌐' },
   { xp: 5400, title: '디지털 지킴이', emoji: '🛡️' },
   { xp: 6300, title: '맥북 마스터', emoji: '🚀' },
 ])
 
-const DEFAULT_SETTINGS = Object.freeze({ sound: true, unlockAll: false, reducedMotion: false, speech: true })
+const DEFAULT_SETTINGS = Object.freeze({ sound: true, unlockAll: false, reducedMotion: false, speech: true, listView: false })
 
 export function memoryStorage(initial = {}) {
   const data = new Map(Object.entries(initial))
@@ -47,9 +48,10 @@ export function memoryStorage(initial = {}) {
 function freshState(now) {
   return {
     version: SCHEMA_VERSION,
-    profile: { nickname: '', username: 'me', createdAt: now },
+    profile: { nickname: '', username: 'me', createdAt: now, pixelIcon: null },
     xp: 0,
     lessons: {},
+    lastLesson: null,
     answers: {},
     badges: {},
     settings: { ...DEFAULT_SETTINGS },
@@ -57,21 +59,38 @@ function freshState(now) {
   }
 }
 
-/** 깨졌거나 모양이 이상한 저장값을 안전하게 맞춰요. */
+const isRecord = (value) => Boolean(value && typeof value === 'object' && !Array.isArray(value))
+const count = (value) => Number.isSafeInteger(value) && value >= 0 ? value : 0
+
+/** 예전 진도는 유지하고 잘못된 필드만 기본값으로 돌려요. */
 function normalize(raw, now) {
   const base = freshState(now)
-  if (!raw || typeof raw !== 'object' || raw.version !== SCHEMA_VERSION) return base
-  const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {})
-  return {
-    version: SCHEMA_VERSION,
-    profile: { ...base.profile, ...obj(raw.profile) },
-    xp: Number.isFinite(raw.xp) && raw.xp >= 0 ? Math.floor(raw.xp) : 0,
-    lessons: obj(raw.lessons),
-    answers: obj(raw.answers),
-    badges: obj(raw.badges),
-    settings: { ...DEFAULT_SETTINGS, ...obj(raw.settings) },
-    streak: { ...base.streak, ...obj(raw.streak) },
+  if (!isRecord(raw) || raw.version !== SCHEMA_VERSION) return base
+  const records = (v) => Object.entries(isRecord(v) ? v : {}).filter(([, entry]) => isRecord(entry))
+  const { nickname, username, createdAt, pixelIcon } = raw.profile ?? {}
+  if (isPixelIcon(pixelIcon)) base.profile.pixelIcon = pixelIcon
+  if (typeof nickname === 'string') base.profile.nickname = nickname.trim().slice(0, 20)
+  if (typeof username === 'string' && USERNAME_RE.test(username)) base.profile.username = username
+  if (Number.isFinite(createdAt)) base.profile.createdAt = createdAt
+  base.xp = count(raw.xp)
+  base.lastLesson = typeof raw.lastLesson === 'string' ? raw.lastLesson : null
+  base.lessons = Object.fromEntries(records(raw.lessons).map(([id, l]) => [id, {
+    step: count(l.step), pos: l.pos == null ? null : count(l.pos), done: l.done === true,
+    stars: Math.min(3, count(l.stars)), completedAt: count(l.completedAt) || null,
+    rewarded: isRecord(l.rewarded) ? l.rewarded : {},
+  }]))
+  base.answers = Object.fromEntries(records(raw.answers).map(([key, a]) => [key, {
+    box: Math.min(5, count(a.box) || 1), seen: count(a.seen), correct: count(a.correct),
+    firstTry: typeof a.firstTry === 'boolean' ? a.firstTry : null, last: count(a.last) || null,
+  }]))
+  if (isRecord(raw.badges)) base.badges = raw.badges
+  for (const key of Object.keys(DEFAULT_SETTINGS)) {
+    if (typeof raw.settings?.[key] === 'boolean') base.settings[key] = raw.settings[key]
   }
+  if (typeof raw.streak?.lastDay === 'string') {
+    base.streak = { days: count(raw.streak.days), lastDay: raw.streak.lastDay }
+  }
+  return base
 }
 
 export const USERNAME_RE = /^[a-z][a-z0-9._-]{0,19}$/
@@ -103,6 +122,7 @@ function decodeBase64(b64) {
 
 export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY } = {}) {
   const events = new Emitter()
+  let canSave = Boolean(storage)
   let state = load()
 
   function load() {
@@ -115,11 +135,14 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
   }
 
   function save(reason) {
+    const before = canSave
     try {
       storage?.setItem(key, JSON.stringify(state))
-    } catch (err) {
-      console.warn('[store] 저장 실패', err)
+      canSave = Boolean(storage)
+    } catch {
+      canSave = false
     }
+    if (before !== canSave) events.emit('storage', canSave)
     events.emit('change', { reason, state })
   }
 
@@ -162,6 +185,10 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
       return structuredClone(state)
     },
 
+    get canSave() {
+      return canSave
+    },
+
     get profile() {
       return { ...state.profile }
     },
@@ -174,7 +201,8 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
       return Boolean(state.profile.nickname)
     },
 
-    setProfile({ nickname, username } = {}) {
+    setProfile({ nickname, username, pixelIcon } = {}) {
+      if (pixelIcon === null || isPixelIcon(pixelIcon)) state.profile.pixelIcon = pixelIcon
       if (typeof nickname === 'string') state.profile.nickname = nickname.trim().slice(0, 20)
       if (typeof username === 'string') {
         const u = username.trim().toLowerCase()
@@ -220,6 +248,7 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
     setPosition(lessonId, stepIndex) {
       const l = lesson(lessonId)
       l.pos = stepIndex
+      state.lastLesson = lessonId
       save('position')
     },
 
@@ -238,6 +267,7 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
     /** 복습할 문제 키 목록 (상자 번호가 낮고 오래된 것부터) */
     reviewQueue(limit = 10) {
       return Object.entries(state.answers)
+        .filter(([, a]) => a && typeof a === 'object')
         .sort(([, a], [, b]) => a.box - b.box || (a.last ?? 0) - (b.last ?? 0))
         .slice(0, limit)
         .map(([k]) => k)
@@ -269,11 +299,12 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
       return unit.lessons.length > 0 && unit.lessons.every((l) => api.isLessonDone(l.id))
     },
 
-    /** 순서대로 열려요: 앞 레슨을 끝내야 다음 레슨, 앞 유닛을 다 끝내야 다음 유닛. */
+    /** 순서대로 열되 안전 단원은 언제든 시작하고, 이미 끝낸 레슨은 다시 볼 수 있어요. */
     isUnlocked(units, unitIndex, lessonIndex = 0) {
-      if (state.settings.unlockAll) return true
-      if (unitIndex === 0 && lessonIndex === 0) return true
-      if (lessonIndex > 0) return api.isLessonDone(units[unitIndex].lessons[lessonIndex - 1].id)
+      const unit = units[unitIndex]
+      if (state.settings.unlockAll || api.isLessonDone(unit.lessons[lessonIndex].id)) return true
+      if (lessonIndex > 0) return api.isLessonDone(unit.lessons[lessonIndex - 1].id)
+      if (unitIndex === 0 || unit.openFromStart) return true
       return api.isUnitDone(units[unitIndex - 1])
     },
 
@@ -310,7 +341,11 @@ export function createStore({ storage, now = () => Date.now(), key = STORAGE_KEY
 
     importCode(code) {
       const parsed = JSON.parse(decodeBase64(String(code).trim()))
-      if (!parsed || parsed.version !== SCHEMA_VERSION) throw new Error('알 수 없는 진도 코드예요')
+      if (parsed?.version !== SCHEMA_VERSION || !Number.isSafeInteger(parsed.xp) || parsed.xp < 0 ||
+          ![parsed.profile, parsed.lessons, parsed.answers, parsed.settings, parsed.badges].every(isRecord) ||
+          !Object.values(parsed.lessons).every(isRecord) || !Object.values(parsed.answers).every(isRecord)) {
+        throw new Error('알 수 없는 진도 코드예요')
+      }
       state = normalize(parsed, now())
       save('import')
     },

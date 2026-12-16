@@ -60,10 +60,10 @@ export const GRID_LIMITS = Object.freeze({ wMin: 2, wMax: 9, hMin: 1, hMax: 7 })
  * kind: 블록 상자의 종류 이름(움직이기·반복·조건)
  */
 export const BLOCK_META = Object.freeze({
-  forward: { label: '앞으로 가기', short: '앞으로', color: '#2879C9', edge: '#1B5C9E', soft: '#E3EFFB', kind: '움직이기' },
-  left: { label: '왼쪽으로 돌기', short: '왼쪽으로 돌기', color: '#D85A26', edge: '#A9431A', soft: '#FDEBE2', kind: '움직이기' },
-  right: { label: '오른쪽으로 돌기', short: '오른쪽으로 돌기', color: '#D85A26', edge: '#A9431A', soft: '#FDEBE2', kind: '움직이기' },
-  repeat: { label: '번 반복하기', short: '반복', color: '#15905F', edge: '#0E6B46', soft: '#E0F5EC', kind: '반복' },
+  forward: { label: '앞으로 가기', short: '앞으로', color: '#206FC1', edge: '#1B5C9E', soft: '#E3EFFB', kind: '움직이기' },
+  left: { label: '왼쪽으로 돌기', short: '왼쪽으로 돌기', color: '#C54B19', edge: '#A9431A', soft: '#FDEBE2', kind: '움직이기' },
+  right: { label: '오른쪽으로 돌기', short: '오른쪽으로 돌기', color: '#C54B19', edge: '#A9431A', soft: '#FDEBE2', kind: '움직이기' },
+  repeat: { label: '번 반복하기', short: '반복', color: '#0D8056', edge: '#0E6B46', soft: '#E0F5EC', kind: '반복' },
   'if-wall': { label: '만약 앞이 막혔다면', short: '만약', color: '#C2397A', edge: '#93285B', soft: '#FBE4EF', kind: '조건', elseLabel: '아니면' },
 })
 

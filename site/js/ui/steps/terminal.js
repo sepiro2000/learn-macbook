@@ -17,15 +17,13 @@
 //   giveStickers(store, ids)
 
 import { h, clear, fillName, flash } from '../../core/dom.js'
+import { icon } from '../icons.js'
 import { mascotSvg } from '../mascot.js'
 import { awardSticker } from '../../content/stickers.js'
 import { createVfs } from '../../terminal/presets.js'
 import { Shell } from '../../terminal/shell.js'
 import { TermView } from '../../widgets/term-view.js'
 import { FsView } from '../../widgets/fs-view.js'
-
-const PRAISE = ['잘했어요!', '멋져요!', '바로 그거예요!', '척척이네요!', '좋아요, 정확해요!']
-const pick = (list) => list[Math.floor(Math.random() * list.length)]
 
 // ───────────────────────── 깜짝 스티커 ─────────────────────────
 
@@ -95,9 +93,9 @@ export function createTaskPanel(step, ctx, opts = {}) {
 
   const el = h('section', { class: 'tp card', 'aria-label': '미션' },
     h('div', { class: 'tp-kicker' },
-      h('span', { class: 'tp-badge' }, opts.kicker ?? '🎯 미션'),
+      h('span', { class: 'tp-badge' }, icon('flag', 16), opts.kicker ?? '미션'),
       total ? count : h('span', { class: 'tp-count' }, '자유 연습'),
-      ctx.alreadyDone && ctx.mode !== 'review' ? h('span', { class: 'tp-again' }, '이미 끝냈어요 · 또 해도 좋아요') : null,
+      ctx.alreadyDone && ctx.mode !== 'review' ? h('span', { class: 'tp-again' }, '다시 연습 중') : null,
     ),
     step.title ? h('h2', { class: 'tp-title', html: fillName(step.title, name) }) : null,
     step.body ? h('div', { class: 'tp-body prose', html: fillName(step.body, name) }) : null,
@@ -160,7 +158,7 @@ export function createTaskPanel(step, ctx, opts = {}) {
       clear(it.num)
       it.num.append(state === 'done' ? '✓' : String(it.i + 1))
       clear(it.goal)
-      if (state === 'locked') it.goal.append(h('span', { class: 'tp-locked' }, h('span', { 'aria-hidden': 'true' }, '🔒 '), '앞 미션을 하면 열려요'))
+      if (state === 'locked') it.goal.append(h('span', { class: 'tp-locked' }, icon('lock', 16), '앞 미션을 하면 열려요'))
       else it.goal.innerHTML = fillName(it.task.goal ?? '', name)
     }
     count.textContent = idx >= total ? `${total}개 모두 완료` : `${idx + 1} / ${total}`
@@ -179,14 +177,14 @@ export function createTaskPanel(step, ctx, opts = {}) {
       const left = Math.max(0, total - idx - 1)
       more.hidden = left === 0
       clear(more)
-      more.append(h('span', { 'aria-hidden': 'true' }, '🔒 '), `남은 미션 ${left}개`, h('small', {}, ' · 하나씩 열려요'))
+      more.append(icon('lock', 16), `남은 미션 ${left}개`)
     }
     const t = tasks[idx]
     const n = levels(t)
     hintBtn.hidden = !t || n === 0
     hintBtn.disabled = hintLevel >= n
     clear(hintBtn)
-    hintBtn.append(h('span', { 'aria-hidden': 'true' }, '💡'))
+    hintBtn.append(icon('light', 18))
     if (hintLevel === 0) hintBtn.append(' 힌트 보기')
     else if (hintLevel < n) hintBtn.append(` 힌트 더 보기 (${hintLevel}/${n})`)
     else hintBtn.append(' 힌트를 다 봤어요')
@@ -310,7 +308,7 @@ export function createTaskPanel(step, ctx, opts = {}) {
     pass() {
       if (idx >= total) return true
       const t = tasks[idx]
-      const praise = t.praise ? fillName(t.praise, name) : pick(PRAISE)
+      const praise = t.praise ? fillName(t.praise, name) : ''
       const li = items[idx]?.li
       idx += 1
       misses = 0
@@ -325,15 +323,15 @@ export function createTaskPanel(step, ctx, opts = {}) {
         el.classList.add('is-complete')
         clear(done)
         done.append(
-          h('span', { class: 'tp-done-ico', 'aria-hidden': 'true' }, '🎉'),
-          h('span', {}, h('b', {}, '미션 완료! '), h('span', { html: praise }), h('span', { class: 'tp-done-next' }, ' 이제 다음으로 가요.')),
+          icon('check', 24),
+          h('span', {}, h('b', {}, '미션 완료! '), h('span', { html: praise })),
         )
         done.hidden = false
-        ctx.say?.(`${praise} 미션을 모두 끝냈어요. <b>다음</b>을 눌러요!`, 'cheer')
+        ctx.say?.('다음 단계로 넘어갈 수 있어요.', 'cheer')
         ctx.complete?.({ tasks: total })
       } else {
-        setFeedback('ok', `✅ ${praise} 다음 미션이에요.`)
-        ctx.say?.(praise, 'cheer')
+        setFeedback('', '')
+        ctx.say?.(praise || `${total}개 중 ${idx}개를 마쳤어요.`, 'cheer')
       }
       for (const fn of listeners) fn(idx)
       return idx >= total
@@ -346,7 +344,7 @@ export function createTaskPanel(step, ctx, opts = {}) {
         hintBtn.classList.remove('is-pulse')
         void hintBtn.offsetWidth
         hintBtn.classList.add('is-pulse')
-        if (misses === 3) ctx.say?.('막혔나요? 💡 <b>힌트</b>를 눌러 봐요.', 'think')
+        if (misses === 3) ctx.say?.('막히면 <b>힌트</b>를 확인해 보세요.', 'think')
       }
     },
     setFeedback,
@@ -406,7 +404,7 @@ export default function renderTerminalStep(step, ctx) {
 
   let term = null
   const panel = createTaskPanel(step, ctx, {
-    kicker: '⌨️ 터미널 미션',
+    kicker: '터미널 미션',
     showSay: false, // step.say 는 아래 깜빡이가 말해요 (ownsSay: false)
     useLabel: '터미널에 넣기',
     onUseSolution: (sol) => {
@@ -435,7 +433,7 @@ export default function renderTerminalStep(step, ctx) {
     })
     const picture = h('section', { class: 'st-pic card', 'aria-label': view === 'finder' ? 'Finder 그림' : '나무 그림' },
       h('div', { class: 'st-pic-head' },
-        h('span', { class: 'st-pic-title' }, view === 'finder' ? '🗂️ Finder로 보면' : '🌳 나무 그림'),
+        h('span', { class: 'st-pic-title' }, icon(view === 'finder' ? 'folder' : 'tree', 18), view === 'finder' ? 'Finder' : '폴더 구조'),
         toolsHost,
         wideBtn,
         toggle,

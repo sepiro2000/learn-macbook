@@ -1,4 +1,5 @@
-// 유닛 5 전용 그림 (컴퓨터 속 세상). 이름은 모두 'u5-'로 시작해요. kit.js 부품으로 그려요 — 안내: docs/ART.md
+// 유닛 5 전용 그림 (컴퓨터의 원리). 이름은 모두 'u5-'로 시작해요. kit.js 부품으로 그려요 — 안내: docs/ART.md
+import { HEART } from '../core/bitmap.js'
 //
 //   u5-hw-sw          하드웨어 vs 소프트웨어 (scene: 'computer'·'piano', highlight: 'hw'·'sw')
 //   u5-ipo            입력 → 처리 → 저장 → 출력 (example: null·'photo', highlight: 'input'·'process'·'storage'·'output'·'io')
@@ -18,7 +19,7 @@
 //   u5-trouble-steps  문제 해결 6단계 (highlight: 번호 또는 번호 배열)
 //   u5-force-quit     option + command + esc → 강제 종료 창
 //   u5-sw-vers        터미널에서 sw_vers 친 모습 (ProductVersion 줄 강조, version 글자 바꾸기)
-//   u5-boss           컴퓨터 박사 시험 (깜빡이 + 단원 그림들)
+//   u5-boss           그림 파일의 여정 (깜빡이 + 단원 그림들)
 
 import {
   PALETTE as P, LEVEL_COLORS, R, uid, shade, alpha, textWidth, wrapText, text, textLines, svg, pill, arrow, icon,
@@ -190,12 +191,6 @@ function powerIcon({ x = 0, y = 0, size = 32, color = P.ink, sw = 2.6 } = {}) {
   return `<g transform="translate(${R(x - size / 2)} ${R(y - size / 2)}) scale(${sc(k)})" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round"><path d="M7.4 7.2A7.5 7.5 0 1 0 16.6 7.2"/><path d="M12 3.5V12"/></g>`
 }
 
-/** 다시 해 보기(돌아가는 화살표). x,y = 가운데 */
-function retryIcon({ x = 0, y = 0, size = 32, color = P.ink, sw = 2.6 } = {}) {
-  const k = size / 24
-  return `<g transform="translate(${R(x - size / 2)} ${R(y - size / 2)}) scale(${sc(k)})" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12A7 7 0 1 1 16.4 6.6"/><path d="M17.5 3V7.4H13.1"/></g>`
-}
-
 /** 둥근 화살표 단추(단계 사이). x,y = 가운데 */
 function stepArrow({ x = 0, y = 0, dir = 'right', r = 15 } = {}) {
   return `<circle cx="${R(x)}" cy="${R(y + 2)}" r="${r}" fill="${P.shadow}"/><circle cx="${R(x)}" cy="${R(y)}" r="${r}" fill="#fff" stroke="${P.lineStrong}" stroke-width="2"/>` +
@@ -325,8 +320,8 @@ ART['u5-ipo'] = (o = {}) => {
     const cx = x + cw / 2
     let g = card({ x, y: top, w: cw, h: ch, r: 20, fill: '#fff', stroke: hl && on(st.id) ? st.color : P.line, sw: hl && on(st.id) ? 3.5 : 2 })
     g += `<path d="M${R(x + 2)} ${top + 56}V${top + 20}Q${R(x + 2)} ${top + 2} ${R(x + 20)} ${top + 2}H${R(x + cw - 20)}Q${R(x + cw - 2)} ${top + 2} ${R(x + cw - 2)} ${top + 20}V${top + 56}Z" fill="${alpha(st.color, 0.12)}"/>`
-    g += numberBubble({ x: x + 26, y: top + 30, n: i + 1, r: 13, color: st.color })
-    g += text(st.name, { x: cx + 14, y: top + 31, size: 27, weight: 900, fill: shade(st.color, -0.15), valign: 'middle' })
+    if (photo) g += numberBubble({ x: x + 26, y: top + 30, n: i + 1, r: 13, color: st.color })
+    g += text(st.name, { x: cx + (photo ? 14 : 0), y: top + 31, size: 27, weight: 900, fill: shade(st.color, -0.15), valign: 'middle' })
     const iy = top + 126
     if (st.id === 'input') {
       if (photo) {
@@ -358,11 +353,11 @@ ART['u5-ipo'] = (o = {}) => {
     const lines = Array.isArray(cap) ? cap : wrapText(cap, cw - 18, 16, { weight: 700 })
     g += textLines(lines, { x: cx, y: top + 212, size: 19, weight: 800, fill: P.ink, lineHeight: 1.3 })
     s += dimIf(!on(st.id), g, 0.38)
-    if (i < 3) s += stepArrow({ x: x + cw + gap / 2, y: top + 126, r: 15 })
+    if (photo && i < 3) s += stepArrow({ x: x + cw + gap / 2, y: top + 126, r: 15 })
   })
   const title = photo
     ? '사진 찍기로 보는 4단계: 카메라가 빛을 받아들이고(입력), 칩이 픽셀 숫자로 바꾸고(처리), 사진 파일로 보관하고(저장), 나중에 화면에 보여 줘요(출력)'
-    : '컴퓨터가 일하는 4단계: 입력(키보드·트랙패드·카메라·마이크) → 처리(CPU) → 저장(SSD) → 출력(화면·스피커)'
+    : '컴퓨터가 하는 네 가지 일. 입력(키보드·트랙패드·카메라·마이크), 처리(CPU), 저장(SSD), 출력(화면·스피커)'
   return svg({ w: W, h: top + ch + 16, title, body: s })
 }
 
@@ -721,8 +716,6 @@ ART['u5-bulbs'] = (o = {}) => {
 }
 
 // 픽셀 ────────────────────────────────
-const HEART = ['011000110', '111101111', '111111111', '111111111', '011111110', '001111100', '000111000', '000010000']
-
 ART['u5-pixels'] = () => {
   const W = 640
   let s = ''
@@ -791,7 +784,7 @@ ART['u5-digital'] = () => {
   const rowH = 96
   const rows = [
     { kind: '글자', color: C.input, nums: '01000001', note: '글자 A' },
-    { kind: '그림', color: P.bad, nums: '011000110', note: '하트 맨 윗줄 픽셀' },
+    { kind: '그림', color: P.bad, nums: HEART[0], note: '하트 맨 윗줄 픽셀' },
     { kind: '소리', color: P.ok, nums: SOUND_NUMS, note: '점마다 잰 떨림의 크기' },
   ]
   let s = ''
@@ -829,7 +822,7 @@ ART['u5-size-ladder'] = () => {
   const H = 400
   const base = 386
   const steps = [
-    { u: 'B', name: '바이트', ex: '글자 하나', draw: (x, y) => keycap({ x: x - 24, y: y - 24, w: 48, h: 46, label: 'A', size: 24 }) },
+    { u: 'B', name: '바이트', ex: '영어 A', draw: (x, y) => keycap({ x: x - 24, y: y - 24, w: 48, h: 46, label: 'A', size: 24 }) },
     { u: 'KB', name: '킬로바이트', ex: '글 한 쪽', draw: (x, y) => fileIcon({ x, y, size: 58, ext: 'txt' }) },
     { u: 'MB', name: '메가바이트', ex: '사진 한 장', draw: (x, y) => fileIcon({ x, y, size: 58, ext: 'jpg' }) },
     { u: 'GB', name: '기가바이트', ex: '영화 한 편', draw: (x, y) => fileIcon({ x, y, size: 58, ext: 'mp4' }) },
@@ -855,7 +848,7 @@ ART['u5-size-ladder'] = () => {
   })
   s += mascot({ x: 66, y: 178, size: 64, mood: 'wow' })
   s += speechBubble({ x: 112, y: 30, w: 250, text: '한 칸 오르면 약 1000배!', tail: 'left', tailAt: 0.7, size: 19 })
-  return svg({ w: W, h: H, title: '크기 사다리: B(글자 하나) → KB(글 한 쪽) → MB(사진 한 장) → GB(영화 한 편) → TB(영화 수백 편), 한 칸마다 약 1000배', body: s })
+  return svg({ w: W, h: H, title: '크기 사다리: B(영어 A) → KB(글 한 쪽) → MB(사진 한 장) → GB(영화 한 편) → TB(영화 수백 편), 한 칸마다 약 1000배', body: s })
 }
 
 // 저장 공간 ────────────────────────────────
@@ -963,7 +956,7 @@ ART['u5-trouble'] = () => {
   s += spinner({ x: 214, y: 178, r: 26 })
   s += `<path d="M168 148A56 56 0 0 1 244 128" fill="none" stroke="${P.inkFaint}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>`
   s += `<path d="M262 208A56 56 0 0 1 186 228" fill="none" stroke="${P.inkFaint}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8"/>`
-  s += speechBubble({ x: 404, y: 40, w: 214, text: '앗, 앱이 꽁꽁 얼었어요!', tail: 'bottom', tailAt: 0.62, size: 18 })
+  s += speechBubble({ x: 404, y: 40, w: 214, text: '앱이 멈췄어요', tail: 'bottom', tailAt: 0.62, size: 18 })
   s += mascot({ x: 536, y: 314, size: 112, mood: 'oops' })
   s += text('?', { x: 470, y: 190, size: 34, weight: 900, fill: P.warn })
   s += text('?', { x: 610, y: 176, size: 26, weight: 900, fill: P.warn })
@@ -973,11 +966,11 @@ ART['u5-trouble'] = () => {
 // 문제 해결 6단계 ────────────────────────────────
 const TROUBLE = [
   { t: '메시지 읽기', draw: (x, y, c) => icon('eye', { x, y, size: 34, color: c, sw: 2.4 }) },
-  { t: '다시 해 보기', draw: (x, y, c) => retryIcon({ x, y, size: 34, color: c }) },
+  { t: '다른 작업 저장', draw: (x, y, c) => icon('check', { x, y, size: 34, color: c }) },
   { t: '앱 끝내기·강제 종료', draw: (x, y, c) => icon('cross', { x, y, size: 30, color: c, sw: 3.2 }) },
-  { t: '재시동', draw: (x, y, c) => powerIcon({ x, y, size: 34, color: c }) },
+  { t: '재시동', tag: '보호자와 함께', draw: (x, y, c) => powerIcon({ x, y, size: 34, color: c }) },
   { t: '업데이트 확인', tag: '보호자와 함께', draw: (x, y, c) => icon('download', { x, y, size: 34, color: c, sw: 2.4 }) },
-  { t: '보호자에게 묻기', draw: (x, y, c) => icon('users', { x, y, size: 34, color: c, sw: 2.4 }) },
+  { t: '언제든 도움 요청', draw: (x, y, c) => icon('users', { x, y, size: 34, color: c, sw: 2.4 }) },
 ]
 const TROUBLE_COLORS = [C.input, P.brand, P.bad, C.memory, P.ok, P.pink]
 
@@ -1010,7 +1003,7 @@ ART['u5-trouble-steps'] = (o = {}) => {
   s += stepArrow({ x: gx * 3 + cw * 2 + cw / 2, y: y1 + ch + 22, dir: 'down', r: 13 })
   s += stepArrow({ x: gx * 2 + cw * 2 + gx / 2, y: y2 + ch / 2, dir: 'left', r: 13 })
   s += stepArrow({ x: gx + cw + gx / 2, y: y2 + ch / 2, dir: 'left', r: 13 })
-  return svg({ w: W, h: y2 + ch + 18, title: '컴퓨터가 이상할 때 차근차근: ① 메시지 읽기 ② 다시 해 보기 ③ 앱 끝내기·강제 종료 ④ 재시동 ⑤ 업데이트 확인(보호자와 함께) ⑥ 보호자에게 묻기', body: s })
+  return svg({ w: W, h: y2 + ch + 18, title: '컴퓨터가 이상할 때 차근차근: ① 메시지 읽기 ② 다른 작업 저장 ③ 앱 끝내기·강제 종료 ④ 재시동 ⑤ 업데이트 확인(보호자와 함께) ⑥ 언제든 도움 요청', body: s })
 }
 
 // 강제 종료 ────────────────────────────────
@@ -1031,15 +1024,15 @@ ART['u5-force-quit'] = (o = {}) => {
       b += appIcon({ x: 44, y: yy + 16.5, size: 24, kind: k })
       b += text(t, { x: 66, y: yy + 16.5, size: 16, weight: sel ? 700 : 500, fill: sel ? '#fff' : P.ink, anchor: 'start', valign: 'middle' })
     })
-    b += numberBubble({ x: w - 44, y: 20 + 2 * 35 + 16.5, n: 1, r: 12, color: P.warn, ink: P.ink })
+    if (!compact) b += numberBubble({ x: w - 44, y: 20 + 2 * 35 + 16.5, n: 1, r: 12, color: P.warn, ink: P.ink })
     b += `<rect x="${w - 128}" y="182" width="110" height="32" rx="8" fill="${P.selectBlue}"/>`
     b += text('강제 종료', { x: w - 73, y: 198, size: 16, weight: 700, fill: '#fff', valign: 'middle' })
-    b += numberBubble({ x: w - 146, y: 198, n: 2, r: 12, color: P.warn, ink: P.ink })
-    b += icon('pointer', { x: w - 34, y: 222, size: 28, color: P.ink })
+    if (!compact) b += numberBubble({ x: w - 146, y: 198, n: 2, r: 12, color: P.warn, ink: P.ink })
+    if (!compact) b += icon('pointer', { x: w - 34, y: 222, size: 28, color: P.ink })
     return b
   } })
-  s += text('macOS 버전마다 모양이 조금 달라요', { x: mid, y: H - 6, size: 14, weight: 700, fill: P.inkFaint })
-  return svg({ w: W, h: H, title: 'option + command + esc를 누르면 강제 종료 창이 떠요. ① 멈춘 앱을 고르고 ② 강제 종료 버튼을 눌러요', body: s })
+  s += text(compact ? '목록만 확인하고 창을 닫으세요' : 'macOS 버전마다 모양이 조금 달라요', { x: mid, y: H - 6, size: 14, weight: 700, fill: P.inkFaint })
+  return svg({ w: W, h: H, title: compact ? 'option + command + esc로 연 강제 종료 창에서 계산기의 위치만 확인해요' : 'option + command + esc를 누르면 강제 종료 창이 떠요. ① 멈춘 앱을 고르고 ② 강제 종료 버튼을 눌러요', body: s })
 }
 
 // sw_vers ────────────────────────────────
@@ -1069,9 +1062,9 @@ ART['u5-sw-vers'] = (o = {}) => {
   // ProductVersion 줄 강조
   s += `<rect x="${wx + 8}" y="${R(rowY(2) - fs * 1.08)}" width="${ww - 16}" height="${R(fs * 1.55)}" rx="7" fill="none" stroke="${P.sun}" stroke-width="3"/>`
   const by = wy + wh + 30
-  s += pill({ x: W / 2, y: by, text: '이 줄을 복사해서 붙여 넣어요', size: 17, fill: P.sun, color: P.ink, lip: true })
+  s += pill({ x: W / 2, y: by, text: '이 줄의 항목 이름을 읽어 봐요', size: 17, fill: P.sun, color: P.ink, lip: true })
   s += text('숫자는 맥마다 달라요', { x: W / 2, y: by + 38, size: 15, weight: 700, fill: P.inkFaint })
-  return svg({ w: W, h: R(by + 50), title: `터미널에서 sw_vers를 치면 ProductName, ProductVersion(${ver} 같은 숫자), BuildVersion 세 줄이 나와요. ProductVersion 줄을 복사해요`, body: s })
+  return svg({ w: W, h: R(by + 50), title: `터미널에서 sw_vers를 치면 ProductName, ProductVersion(${ver} 같은 숫자), BuildVersion 세 줄이 나와요. 버전을 보여 주는 항목의 이름은 ProductVersion이에요`, body: s })
 }
 
 // 보스 ────────────────────────────────
@@ -1089,9 +1082,9 @@ ART['u5-boss'] = () => {
   ]
   for (const [x, y, d] of orbit) s += `<circle cx="${x}" cy="${y + 3}" r="40" fill="${P.shadow}"/><circle cx="${x}" cy="${y}" r="40" fill="#fff" stroke="${P.line}" stroke-width="2"/>` + d(x, y)
   s += mascot({ x: 320, y: 318, size: 130, mood: 'cheer' })
-  s += pill({ x: 320, y: 36, text: '컴퓨터 박사 시험', size: 24, fill: C.input, color: '#fff', lip: true })
+  s += pill({ x: 320, y: 36, text: '그림 파일의 여정', size: 24, fill: C.input, color: '#fff', lip: true })
   s += sparkle({ x: 232, y: 112, size: 20, color: P.sun }) + sparkle({ x: 412, y: 128, size: 16, color: P.pink })
-  return svg({ w: W, h: H, title: '컴퓨터 박사 시험: 깜빡이 둘레에 칩, 전구, 저장장치, 픽셀 그림, 시스템 설정, 사진 파일이 모여 있어요', body: s })
+  return svg({ w: W, h: H, title: '그림 파일의 여정: 깜빡이 둘레에 칩, 전구, 저장장치, 픽셀 그림, 시스템 설정, 사진 파일이 모여 있어요', body: s })
 }
 
 export default ART

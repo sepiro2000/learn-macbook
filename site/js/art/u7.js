@@ -18,7 +18,7 @@
 //   u7-icloud        Finder 사이드바의 iCloud Drive
 //   u7-share         공유 링크: 보내고 싶은 친구 ✓ / 모르는 사람 ✗
 //   u7-hello-file    터미널로 hello.html 만들고 열기 → file:// 주소 (보스 real 미션용)
-//   u7-boss          인터넷 항해사 시험 (배를 탄 깜빡이와 웹 주소·서버·검색·클라우드 섬)
+//   u7-boss          내 첫 웹페이지 (배를 탄 깜빡이와 웹 주소·서버·검색·클라우드 섬)
 
 import {
   PALETTE as P, R, uid, esc, shade, mix, alpha, textWidth, text, svg, pill, callout, arrow, icon,
@@ -507,7 +507,7 @@ ART['u7-url'] = ({ focus = 'all' } = {}) => {
   if (focus === 'file') {
     const parts = [
       { t: 'file://', c: dark(URLC.file), key: 'scheme' },
-      { t: '/Users/me/practice/hello.html', c: dark(URLC.path), key: 'path' },
+      { t: '/Users/me/practice/web/hello.html', c: dark(URLC.path), key: 'path' },
     ]
     const u = urlCard({ parts, size: 21, lock: false })
     s += u.svg
@@ -518,17 +518,17 @@ ART['u7-url'] = ({ focus = 'all' } = {}) => {
     s += card({ x: 16, y: top, w: 608, h: 150, r: 22, fill: '#fff', lip: 5 })
     const iy = top + 62
     const chain = [
-      { kind: 'drive', label: '/' }, { kind: 'folder', label: 'Users' }, { kind: 'home', label: 'me' }, { kind: 'folder', label: 'practice' }, { kind: 'file', label: 'hello.html' },
+      { kind: 'drive', label: '/' }, { kind: 'folder', label: 'Users' }, { kind: 'home', label: 'me' }, { kind: 'folder', label: 'practice' }, { kind: 'folder', label: 'web' }, { kind: 'file', label: 'hello.html' },
     ]
-    const gap = 120
+    const gap = 100
     chain.forEach((c, i) => {
-      const cx = 76 + i * gap
+      const cx = 62 + i * gap
       if (c.kind === 'drive') s += driveIcon({ x: cx, y: iy, size: 60, label: 'Macintosh HD', labelSize: 14 })
       else if (c.kind === 'file') s += fileIcon({ x: cx, y: iy, size: 60, ext: 'html', label: c.label, labelSize: 15 })
       else s += folderIcon({ x: cx, y: iy, size: 58, label: c.label, labelSize: 15, glyph: c.kind === 'home' ? 'house' : null })
       if (i < chain.length - 1) s += arrow({ from: [cx + 36, iy], to: [cx + gap - 36, iy], color: URLC.path, width: 3 })
     })
-    return svg({ w: 640, h: 320, title: '주소 file:///Users/me/practice/hello.html: file://은 내 맥북 안의 파일, 뒤쪽은 Macintosh HD > Users > me > practice > hello.html 경로예요', body: s })
+    return svg({ w: 640, h: 320, title: '주소 file:///Users/me/practice/web/hello.html: file://은 내 맥북 안의 파일, 뒤쪽은 Macintosh HD > Users > me > practice > web > hello.html 경로예요', body: s })
   }
 
   const dimKeys = focus === 'path' ? ['scheme', 'domain'] : []
@@ -555,7 +555,7 @@ ART['u7-url'] = ({ focus = 'all' } = {}) => {
         else s += folderIcon({ x: cx, y: iy, size: 46, label: c.f, labelSize: 16, glyph: c.home ? 'house' : (c.glyph ?? null) })
       })
     }
-    return svg({ w: 640, h: 362, title: '웹 주소의 경로 /animals/cat.html은 웹사이트 컴퓨터의 animals 폴더 속 cat.html 파일이에요. 맥의 /Users/me/Documents/숙제.txt처럼 / 로 폴더를 나눠요', body: s })
+    return svg({ w: 640, h: 362, title: '웹 경로 /animals/cat.html을 폴더 구조처럼 읽은 예예요. 맥의 /Users/me/Documents/숙제.txt처럼 / 로 폴더를 나눠요', body: s })
   }
 
   // focus 'all': 세 조각 + 비유 그림
@@ -631,10 +631,10 @@ ART['u7-address-bar'] = () => {
   // 단축키
   s += comboKeys(['⌘', 'L'], { x: 170, y: 186, h: 64 })
   s += text('주소 고르기', { x: 170, y: 278, size: 17, weight: 800, fill: P.ink })
-  s += comboKeys(['⌘', 'C'], { x: 470, y: 186, h: 64 })
-  s += text('복사하기', { x: 470, y: 278, size: 17, weight: 800, fill: P.ink })
+  s += comboKeys(['esc'], { x: 470, y: 186, h: 64 })
+  s += text('주소창에서 나오기', { x: 470, y: 278, size: 17, weight: 800, fill: P.ink })
   s += arrow({ from: [268, 218], to: [372, 218], color: UC, width: 3.5 })
-  return svg({ w: 640, h: 296, title: 'command+L로 주소창의 주소를 고르고, command+C로 복사해요. 주소 끝의 # 뒤는 지금 보고 있는 레슨이에요', body: s })
+  return svg({ w: 640, h: 296, title: 'command+L로 주소창의 주소를 고르고, esc로 나와요. 주소 끝의 # 뒤는 지금 보고 있는 레슨이에요', body: s })
 }
 
 // ───────────────────────────── u7-restaurant ─────────────────────────────
@@ -968,9 +968,9 @@ ART['u7-share'] = () => {
 ART['u7-hello-file'] = () => {
   let s = ''
   const fs = 17
-  // [프롬프트 줄?, 글자]: 명령 다섯 줄 + cat이 보여 준 결과 한 줄
+  // [프롬프트 줄?, 글자]: 완료한 페이지를 확인하는 예. 쓰기 명령은 위치 확인 뒤에만 표시한다.
   const rows = [
-    [true, 'mkdir -p ~/practice'], [true, 'cd ~/practice'], [true, "echo '<h1>Hello web</h1>' > hello.html"],
+    [true, 'pwd'], [false, '/Users/me/practice/web'],
     [true, 'cat hello.html'], [false, '<h1>Hello web</h1>'], [true, 'open hello.html'],
   ]
   const lh = fs * 1.55
@@ -982,11 +982,11 @@ ART['u7-hello-file'] = () => {
   })
   const th = 34 + 14 + rows.length * lh + 6
   s += macWindow({ x: 14, y: 14, w: 440, h: th, title: '터미널', body, dark: true, bar: 34, titleSize: 13.5 })
-  const parts = [{ t: 'file://', c: dark(URLC.file) }, { t: '/Users/me/practice/hello.html', c: dark(URLC.path) }]
+  const parts = [{ t: 'file://', c: dark(URLC.file) }, { t: '/Users/me/practice/web/hello.html', c: dark(URLC.path) }]
   const page = text('Hello web', { x: 26, y: 62, size: 38, weight: 900, fill: P.ink, anchor: 'start' })
   const bx = 226
-  const by = 172
-  s += browserWin({ x: bx, y: by, w: 640 - 14 - bx, h: 140, parts, lock: false, urlSize: 14, body: page })
+  const by = th - 35
+  s += browserWin({ x: bx, y: by, w: 640 - 14 - bx, h: 140, parts, lock: false, urlSize: 12, body: page })
   s += arrow({ from: [120, th + 22], to: [bx - 8, by + 96], curve: 18, color: UC, width: 3.5, label: 'open', labelSize: 14 })
   const w1 = textWidth('file://', 16, { mono: true })
   const w2 = textWidth('= 내 맥북 안의 파일', 16)
@@ -996,7 +996,7 @@ ART['u7-hello-file'] = () => {
   s += card({ x: cx0 - 16, y: cy - 17, w: cw + 32, h: 34, r: 17, fill: soft(URLC.file), stroke: URLC.file, sw: 2 })
   s += text('file://', { x: cx0, y: cy, size: 16, weight: 800, fill: dark(URLC.file), anchor: 'start', valign: 'middle', mono: true, fit: w1 })
   s += text('= 내 맥북 안의 파일', { x: cx0 + w1 + 10, y: cy, size: 16, weight: 800, fill: P.ink, anchor: 'start', valign: 'middle' })
-  return svg({ w: 640, h: cy + 30, title: '터미널에서 hello.html을 만들고 cat으로 속 글자를 본 뒤 open으로 열면, 브라우저 주소가 file:///Users/me/practice/hello.html이에요', body: s })
+  return svg({ w: 640, h: cy + 30, title: '터미널에서 hello.html을 만들고 cat으로 속 글자를 본 뒤 open으로 열면, 브라우저 주소가 file:///Users/me/practice/web/hello.html이에요', body: s })
 }
 
 // ───────────────────────────── u7-boss ─────────────────────────────
@@ -1034,8 +1034,8 @@ ART['u7-boss'] = () => {
   s += `<path d="M${bx - 84} ${by - 12}H${bx + 84}" stroke="#fff" stroke-width="3" opacity=".7"/>`
   // 나침반
   s += `<circle cx="590" cy="292" r="28" fill="#fff" stroke="${P.inkSoft}" stroke-width="3"/><path d="M590 270L597 292L590 314L583 292Z" fill="${P.bad}"/><path d="M590 292L597 292L590 314L583 292Z" fill="${P.inkSoft}"/>`
-  s += pill({ x: 104, y: 300, text: '인터넷 항해사 시험', size: 17, fill: UC, color: '#fff', weight: 800, lip: true })
-  return svg({ w: 640, h: 340, title: '인터넷 항해사 시험: 배를 탄 깜빡이가 웹 주소, 서버, 검색, 클라우드 섬을 지나 항해해요', body: s })
+  s += pill({ x: 104, y: 300, text: '내 첫 웹페이지', size: 17, fill: UC, color: '#fff', weight: 800, lip: true })
+  return svg({ w: 640, h: 340, title: '내 첫 웹페이지: 배를 탄 깜빡이가 웹 주소, 서버, 검색, 클라우드 섬을 지나 항해해요', body: s })
 }
 
 export default ART

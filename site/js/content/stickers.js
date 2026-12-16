@@ -4,6 +4,7 @@
 // kind:
 //   'event'  — 어떤 일을 했을 때 (예: 첫 명령, 오타 극복). 다른 화면이 awardSticker(store, id)로 줘요.
 //   'random' — 레슨을 끝냈을 때 가끔(레슨 id로 정해지는 약 3번에 1번) 받는 스티커.
+//   'legacy' — 예전에 받은 스티커만 보관한다. 특정 시간대 학습을 유도하지 않는다.
 // how: 받은 뒤에만 보여 주는 '어떻게 받았는지' 설명.
 
 export const STICKERS = Object.freeze([
@@ -12,9 +13,11 @@ export const STICKERS = Object.freeze([
   { id: 'typo-fix', emoji: '🩹', name: '오타 극복', kind: 'event', how: '오류를 읽고 스스로 고쳤어요' },
   { id: 'hidden-file', emoji: '🔍', name: '숨김 파일 발견', kind: 'event', how: '점(.)으로 시작하는 숨김 파일을 찾았어요' },
   { id: 'talking-mac', emoji: '🗣️', name: '말하는 맥', kind: 'event', how: 'say 명령으로 맥이 말하게 했어요' },
-  { id: 'sharp-shooter', emoji: '🎯', name: '한 번에 척척', kind: 'event', how: '레슨 퀴즈를 모두 한 번에 맞혔어요' },
-  { id: 'night-explorer', emoji: '🦉', name: '밤 탐험가', kind: 'event', how: '저녁에 레슨을 끝냈어요' },
-  { id: 'early-bird', emoji: '🐤', name: '아침 탐험가', kind: 'event', how: '아침 일찍 레슨을 끝냈어요' },
+  { id: 'sharp-shooter', emoji: '🎯', name: '첫 시도 성공', kind: 'event', how: '레슨 퀴즈를 모두 한 번에 맞혔어요' },
+  { id: 'review', emoji: '🗓️', name: '다시 풀기', kind: 'event', how: '처음으로 오늘의 복습을 마쳤어요' },
+  { id: 'take-action', emoji: '🧭', name: '실습 탐험가', kind: 'event', how: '직접 맥을 쓰는 실습이 든 레슨을 마쳤어요' },
+  { id: 'night-explorer', emoji: '🦉', name: '밤 탐험가', kind: 'legacy', how: '저녁에 레슨을 끝냈어요' },
+  { id: 'early-bird', emoji: '🐤', name: '아침 탐험가', kind: 'legacy', how: '아침 일찍 레슨을 끝냈어요' },
   { id: 'rocket', emoji: '🚀', name: '발사 준비 완료', kind: 'random', how: '레슨을 끝내고 깜짝 선물로 받았어요' },
   { id: 'rainbow', emoji: '🌈', name: '무지개 픽셀', kind: 'random', how: '레슨을 끝내고 깜짝 선물로 받았어요' },
   { id: 'cookie', emoji: '🍪', name: '쿠키 한 입', kind: 'random', how: '레슨을 끝내고 깜짝 선물로 받았어요' },

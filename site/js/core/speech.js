@@ -3,7 +3,7 @@
 //   speak(text, { lang:'ko-KR', rate, pitch, onend, force }) → SpeechSynthesisUtterance | null
 //       text의 HTML 태그는 지워요. 설정에서 '읽어 주기'를 끄면(setEnabled(false)) force 없이는 말하지 않아요.
 //   cancel()   stripHtml(html)   setEnabled(bool)   isEnabled()
-// 맥에서는 한국어 목소리 'Yuna'를 먼저 골라요.
+// 같은 언어라면 기기에 있는 목소리를 우선하고, 한국어는 그중 Yuna를 먼저 찾아요.
 
 let enabled = true
 let cachedVoice = null
@@ -25,16 +25,49 @@ export function stripHtml(html) {
     .trim()
 }
 
+const KEY_NAMES = {
+  '⌘': '커맨드', '⌥': '옵션', '⌃': '컨트롤', '⇧': '시프트',
+  '←': '왼쪽 화살표', '→': '오른쪽 화살표', '↑': '위쪽 화살표', '↓': '아래쪽 화살표',
+}
+const CODE_NAMES = {
+  '..': '점 두 개', '.': '점', '/': '슬래시', '~': '물결표', '*': '별표',
+  '>>': '꺾쇠 두 개', '>': '꺾쇠 한 개', '`': '백틱',
+}
+
+// 말할 때만 기호를 풀어 준다. 점 두 개가 문장 끝으로 처리되거나 태그가 사라지지 않게 한다.
+function readCode(markup) {
+  const text = markup.replace(/&(lt|gt|amp|quot|#39|nbsp);/g, (m) => ENTITIES[m])
+  return text
+    .replace(/<(\/?)(h1|p)>/gi, (_, close, tag) => `${tag} ${close ? '닫는' : '여는'} 태그`)
+    .replace(/\.{1,2}(?=\/|$)|>>?|[~/*`]/g, (s) => ' ' + CODE_NAMES[s] + ' ')
+    .replace(/(^|\s)-([a-zA-Z])(?=\s|$)/g, '$1마이너스 $2')
+    .trim()
+}
+
+/** 설명 원문만 넘긴다. 브라우저의 음성 서비스에 프로필 별명을 보내지 않는다. */
+export function narrationFor(step) {
+  const html = [step.title, step.body, step.tip && '팁. ' + step.tip, step.say].filter(Boolean).join('. ')
+  return stripHtml(html
+    .replaceAll('{name}', '탐험가')
+    .replace(/<code>(?:\.{1,2}|`)<\/code>\(([^)]+)\)/g, '$1')
+    .replace(/<code>(.*?)<\/code>/gi, (_, text) => readCode(text))
+    .replace(/ (?:→|&gt;) /g, ', ')
+    .replace(/(?:⌘ command|⌥ option|⌃ control|⇧ shift)/gi, text => KEY_NAMES[text[0]])
+    .replace(/[⌘⌥⌃⇧←→↑↓]/g, (symbol, i, src) => KEY_NAMES[symbol] + (/[A-Za-z0-9⌘⌥⌃⇧]/.test(src[i + 1] ?? '') ? ' ' : ''))
+    .replace(/\s*\+\s*/g, ' 플러스 '))
+}
+
 function pickVoice(lang) {
   if (!isSupported()) return null
   const voices = window.speechSynthesis.getVoices() || []
   if (!voices.length) return null
   const base = lang.slice(0, 2).toLowerCase()
+  const matching = voices.filter(v => String(v.lang).toLowerCase().split(/[-_]/)[0] === base)
+  const local = matching.filter(v => v.localService)
   return (
-    voices.find((v) => /yuna/i.test(v.name)) ||
-    voices.find((v) => v.lang === lang && v.localService) ||
-    voices.find((v) => v.lang === lang) ||
-    voices.find((v) => String(v.lang).toLowerCase().startsWith(base)) ||
+    (base === 'ko' && local.find(v => /yuna/i.test(v.name))) ||
+    local.find(v => v.lang === lang) || local[0] ||
+    matching.find(v => v.lang === lang) || matching[0] ||
     null
   )
 }

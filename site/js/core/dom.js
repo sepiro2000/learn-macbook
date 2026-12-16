@@ -61,6 +61,21 @@ export function prefersReducedMotion() {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
+/** 학습 중 새로 나온 해설이 하단 버튼에 가려진 경우 필요한 만큼만 내려요. */
+export function showFeedbackInView(el) {
+  requestAnimationFrame(() => {
+    if (!el.isConnected || document.querySelector('dialog[open]')) return
+    const top = (document.querySelector('.player-top')?.getBoundingClientRect().bottom ?? 0) + 12
+    const bottom = Math.min(innerHeight, document.querySelector('.player-bottom')?.getBoundingClientRect().top ?? innerHeight) - 12
+    const rect = el.getBoundingClientRect()
+    const delta = Math.min(rect.bottom - bottom, rect.top - top)
+    if (delta > 0) window.scrollBy({
+      top: delta,
+      behavior: prefersReducedMotion() || document.documentElement.classList.contains('reduced-motion') ? 'instant' : 'smooth',
+    })
+  })
+}
+
 /** 흔들기/반짝 같은 일회성 애니메이션 클래스 */
 export function flash(el, cls, ms = 600) {
   if (!el) return

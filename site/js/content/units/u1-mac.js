@@ -1,4 +1,4 @@
-// 유닛 1: 맥북 조종법 — docs/CURRICULUM.md의 '1. 맥북 조종법 (mac)' 절을 따라요.
+// 유닛 1 맥북 첫걸음 · docs/CURRICULUM.md 참고
 // 이 파일은 DOM 없이 node에서도 import 돼야 해요 (scripts/check-content.mjs). checks.js 말고는 import하지 마세요.
 // 이 유닛 전용 그림은 site/js/art/u1.js 에 'u1-' 접두사로 등록해요.
 // 용어·단축키 이름은 docs/research/macos-facts.md (Apple 한국어 표기)를 따라요.
@@ -13,36 +13,37 @@ const lastAt = (events, combo) => {
 const used = (events, combo) => lastAt(events, combo) >= 0
 const countOf = (text, word) => String(text ?? '').split(word).length - 1
 
-const PRACTICE = '깜빡이는 사과를 좋아해요.'
+const PRACTICE = '내일은 과학 발표가 있어요.'
 
 export default {
   id: 'mac',
   no: 1,
-  title: '맥북 조종법',
-  subtitle: '키와 제스처, 앱과 창을 내 마음대로',
+  title: '맥북 첫걸음',
+  subtitle: '트랙패드와 키보드, 앱과 창 다루기',
   emoji: '💻',
-  color: '#4C7BF4',
-  badge: { id: 'badge-mac', name: '맥북 조종사', emoji: '💻', desc: '이제 키보드·트랙패드·단축키로 맥북을 마음대로 다룰 수 있어요' },
+  color: '#336BFA',
+  challenge: '자료를 조사하다가 필요한 부분만 캡처하려면 어떤 키를 누르고, 어디에서 결과를 찾을까요?',
+  badge: { id: 'badge-mac', name: '맥북 조종사', emoji: '💻', desc: '이제 앱을 오가며 글을 복사하고 필요한 화면을 캡처할 수 있어요' },
   lessons: [
     // ─────────────────────────── 1. 맥북 둘러보기 ───────────────────────────
     {
       id: 'mac-1-tour',
       title: '맥북 둘러보기',
-      summary: '화면, 카메라, 키보드, 트랙패드, Touch ID, 단자의 이름과 하는 일을 알아봐요.',
+      summary: '화면부터 트랙패드까지, 맥북의 각 부분과 역할을 알아봐요.',
       minutes: 7,
       standards: ['CSTA 2017 1B-CS-01', '2022 정보 [9정01-01]'],
       pair: false,
       steps: [
         {
           type: 'story',
-          title: '맥북을 한 바퀴 둘러봐요',
+          title: '맥북의 각 부분은 어떤 일을 할까요?',
           art: { name: 'macbook', opts: { labels: true } },
-          body: '<p>맥북은 여러 <b>부품</b>이 모여 한 팀처럼 일해요. 축구팀 선수들처럼 부품마다 맡은 일이 달라요.</p><p>{name}, 이름표를 하나씩 읽어 볼까요?</p>',
-          say: '안녕하세요! 저는 깜빡이예요. 오늘은 맥북 구석구석을 같이 구경해요!',
+          body: '<p>화상 수업에서 친구의 목소리를 듣거나 발표 자료에 글을 쓸 때, 맥북의 어떤 부분을 쓸까요?</p><p>그림에서 <b>스피커</b>와 <b>키보드</b>를 찾고 내 맥북과 비교해 보세요.</p>',
+          say: '작은 글씨가 잘 안 보이면 그림을 눌러 확대할 수 있어요.',
         },
         {
           type: 'story',
-          title: '화면 위의 작은 눈, 카메라',
+          title: '카메라 옆 초록 불의 의미',
           art: { name: 'macbook', opts: { highlight: 'camera' } },
           body: '<p>화면 위 가운데에 <b>카메라</b>가 있어요. 카메라가 켜지면 바로 옆에 <b>초록 불</b>이 들어와요.</p><p>내가 켜지 않았는데 초록 불이 보이면 보호자에게 바로 알려요.</p>',
           tip: '카메라는 화상 수업처럼 꼭 필요한 앱에서만 써요.',
@@ -52,35 +53,36 @@ export default {
           kind: 'ox',
           question: '카메라 옆에 <b>초록 불</b>이 켜져 있으면, 지금 카메라가 켜져 있다는 뜻이에요.',
           answer: true,
+          hint: '화상 수업에서 내 얼굴이 보이기 시작할 때 카메라 옆을 떠올려 봐요.',
           explain: '맞아요. 초록 불은 "카메라가 보고 있어요"라는 신호예요. 내가 켠 게 아니라면 보호자에게 알려요.',
         },
         {
           type: 'story',
-          title: '지문 열쇠이자 전원 버튼, Touch ID',
+          title: 'Touch ID와 전원 버튼',
           art: { name: 'macbook', opts: { highlight: 'touchid' } },
-          body: '<p>키보드 오른쪽 위 끝의 키가 <b>Touch ID</b>예요. 손가락 지문을 읽어서 열쇠처럼 맥을 열어 줘요.</p><p>이 키는 <b>전원 버튼</b>이기도 해서, 꺼진 맥북을 켤 때 눌러요.</p>',
-          tip: '켜져 있을 때 이 키를 누르면 화면이 잠겨요. 놀라지 말고 지문이나 암호로 다시 열면 돼요.',
+          body: '<p>그림 속 맥북은 키보드 오른쪽 위에 <b>Touch ID</b>가 있어요. 미리 등록한 지문으로 잠금을 풀 수 있어요.</p><p>이 키는 맥북을 켜는 <b>전원 버튼</b>이기도 해요.</p>',
+          tip: '한 번 누르면 화면이 잠길 수 있어요. 지금은 위치만 확인하세요.',
         },
         {
           type: 'story',
-          title: '선을 꽂는 구멍, 단자',
+          title: '충전과 연결에 쓰는 단자',
           art: { name: 'macbook', opts: { highlight: 'port-left' } },
-          body: '<p>왼쪽 옆면에는 <b>단자</b>가 있어요. 단자는 벽의 콘센트처럼 선을 꽂는 구멍이에요.</p><p>충전기는 자석으로 착 붙는 <b>MagSafe</b>나 <b>USB-C</b> 단자에 꽂아요.</p>',
-          tip: '오른쪽 옆면에는 이어폰 단자가 있어요. 선을 뺄 때는 줄 말고 머리 부분을 잡고 빼요.',
+          body: '<p>맥북 옆면에서 케이블을 연결하는 곳을 <b>단자</b>라고 해요. 충전기나 이어폰, 외부 화면을 연결할 수 있어요.</p><p>그림 속 맥북은 <b>MagSafe</b>나 <b>USB-C</b>로 충전해요.</p>',
+          tip: '모델에 따라 단자의 종류와 위치가 달라요. 케이블을 뺄 때는 연결 부분을 잡아요.',
         },
         {
           type: 'quiz',
           kind: 'choice',
-          question: '꺼져 있는 맥북을 켜는 <b>전원 버튼</b>은 어디에 있을까요?',
-          choices: ['트랙패드 한가운데', '키보드 오른쪽 위 끝의 Touch ID 키', '화면 위 카메라 옆', '왼쪽 옆면의 단자 옆'],
-          answer: 1,
+          question: '그림과 같은 맥북을 켜는 <b>전원 버튼</b>은 어디에 있을까요?',
+          choices: ['트랙패드 한가운데', '화면 위 카메라 옆', '키보드 오른쪽 위 끝의 Touch ID 키', '왼쪽 옆면의 단자 옆'],
+          answer: 2,
           hint: '손가락 지문을 읽는 키예요.',
           explain: '맞아요! <b>Touch ID</b> 키가 전원 버튼이에요. 지문을 읽는 열쇠 노릇도 해요.',
         },
         {
           type: 'sort',
           title: '부품마다 하는 일',
-          body: '<p>맥북에게 알려 주는 부품은 <b>입력</b>, 나에게 보여 주고 들려주는 부품은 <b>출력</b>이에요. 선을 꽂는 구멍은 <b>단자</b>예요.</p>',
+          body: '<p>정보를 전달하는 부품은 <b>입력</b>, 정보를 보여 주거나 들려주는 부품은 <b>출력</b>으로 나눠요. 케이블을 연결하는 곳은 <b>단자</b>로 따로 모아 보세요.</p>',
           buckets: [
             { id: 'in', label: '입력', emoji: '👂' },
             { id: 'out', label: '출력', emoji: '📺' },
@@ -96,60 +98,60 @@ export default {
             { label: '충전 단자', emoji: '🔋', bucket: 'port' },
             { label: 'USB-C 단자', emoji: '🔗', bucket: 'port' },
           ],
-          explain: '입력과 출력은 대화의 듣기와 말하기 같아요. 키보드·트랙패드·카메라·Touch ID로 맥북이 듣고, 화면·스피커로 맥북이 말해요. 단자는 선을 꽂는 구멍이에요.',
+          explain: '카메라와 키보드로 영상과 글자를 입력하고, 화면과 스피커로 결과를 받아요. USB-C처럼 입력과 출력에 모두 쓰이는 단자도 있어요.',
         },
         {
           type: 'real',
-          title: '진짜 맥북에서 찾아봐요',
+          title: '내 맥북과 비교하기',
           art: { name: 'macbook', opts: { labels: true } },
-          body: '<p>진짜 맥북 앞에서 부품을 하나씩 찾아 손가락으로 가리켜 봐요.</p>',
+          body: '<p>내 맥북에서 부품을 하나씩 찾아봐요. 그림과 다른 점이 있는지도 살펴보세요.</p>',
           steps: [
             '화면 위 가운데의 <b>카메라</b>를 찾고, 지금 초록 불이 켜져 있는지 봐요.',
-            '키보드 오른쪽 위 끝의 <b>Touch ID</b> 키에 손가락을 살짝 올려 보기만 해요. 꾹 누르면 화면이 잠길 수 있어요.',
-            '왼쪽 옆면에서 <b>충전 단자</b>를, 오른쪽 옆면에서 <b>이어폰 단자</b>를 찾아요.',
+            '키보드 오른쪽 위에 <b>Touch ID</b> 또는 전원 버튼이 있는지 봐요. 누를 필요는 없어요.',
+            '옆면에서 <b>충전 단자</b>와 <b>이어폰 단자</b>가 있는 곳을 찾아요.',
             '<b>트랙패드</b>에 손가락을 대고 쓸어서, 화면 속 작은 화살표(<b>포인터</b>)가 따라 움직이는지 봐요.',
           ],
-          checklist: ['카메라와 초록 불 자리를 찾았어요', 'Touch ID 키를 찾았어요', '양쪽 옆면의 단자를 찾았어요', '트랙패드로 포인터를 움직여 봤어요'],
+          checklist: ['카메라와 초록 불 자리를 찾았어요', '전원 버튼을 찾았어요', '옆면의 단자를 확인했어요', '트랙패드로 포인터를 움직여 봤어요'],
         },
       ],
     },
 
-    // ─────────────────────────── 2. 트랙패드 마법 ───────────────────────────
+    // ─────────────────────────── 2. 트랙패드 제스처 ───────────────────────────
     {
       id: 'mac-2-trackpad',
-      title: '트랙패드 마법',
-      summary: '클릭, 보조 클릭, 스크롤, 확대, 쓸어넘기기, Mission Control을 손가락으로 해 봐요.',
+      title: '트랙패드 제스처',
+      summary: '손가락으로 클릭, 스크롤, 확대를 하고 열린 창을 모아 봐요.',
       minutes: 8,
       standards: ['CSTA 2017 1B-CS-02'],
       pair: false,
       steps: [
         {
           type: 'story',
-          title: '손가락 개수가 곧 명령이에요',
+          title: '클릭과 탭의 차이',
           art: 'u1-finger-count',
           body: '<p><b>트랙패드</b>는 손가락으로 쓰는 마우스예요. 손가락을 몇 개 쓰는지에 따라 하는 일이 달라져요. 이렇게 약속된 손동작을 <b>제스처</b>라고 해요.</p><p>한 손가락으로 "딸깍" 누르면 <b>클릭</b>이에요. <b>탭하여 클릭하기</b>를 켜 두면 살짝 톡 치기만 해도 클릭이 돼요.</p>',
-          say: '손가락 하나, 둘, 셋! 개수만 바꿔도 마법이 달라져요.',
-          tip: '탭하여 클릭하기는 처음엔 꺼져 있을 때가 많아요. 이 레슨 마지막 미션에서 직접 켜 봐요.',
+          say: '손가락 수와 움직이는 방향에 따라 다른 동작이 돼요.',
+          tip: '탭해서 클릭할 수 있는지는 마지막 실습에서 확인해요. 설정은 그대로 두어도 돼요.',
         },
         {
           type: 'story',
           title: '두 손가락 클릭은 보조 클릭',
           art: { name: 'gesture', opts: { kind: 'secondary-click' } },
-          body: '<p>두 손가락으로 함께 클릭하면 <b>보조 클릭</b>이에요. 마우스의 오른쪽 버튼과 같아요.</p><p>그 자리에서 할 수 있는 일이 모인 <b>단축 메뉴</b>가 나와요.</p>',
+          body: '<p>기본 설정에서 두 손가락으로 함께 클릭하면 <b>보조 클릭</b>이에요. 마우스의 오른쪽 버튼과 같아요.</p><p>그 자리에서 할 수 있는 일이 모인 <b>단축 메뉴</b>가 나와요.</p>',
           tip: '키보드 맨 아래 줄 왼쪽의 <kbd>control</kbd> 키를 누른 채 클릭해도 보조 클릭이 돼요. 메뉴는 맨 왼쪽 위의 <kbd>esc</kbd> 키로 닫아요.',
         },
         {
           type: 'story',
           title: '두 손가락으로 쓸기',
           art: { name: 'gesture', opts: { kind: 'scroll' } },
-          body: '<p>두 손가락을 대고 위아래로 쓸면 <b>스크롤</b>이에요. 긴 글이 두루마리처럼 올라가고 내려가요.</p><p>두 손가락을 <b>옆으로</b> 쓸면 <b>페이지 쓸어넘기기</b>예요. 웹 페이지에서 이전 페이지로 돌아가요.</p>',
+          body: '<p>두 손가락으로 위아래로 쓸면 긴 글을 넘겨 읽을 수 있어요. 이 동작이 <b>스크롤</b>이에요.</p><p>브라우저에서 <b>페이지 쓸어넘기기</b>가 두 손가락으로 설정돼 있으면 옆으로 쓸어 이전 페이지로 돌아갈 수 있어요.</p>',
         },
         {
           type: 'quiz',
           kind: 'choice',
-          question: '웹 페이지를 보다가 <b>이전 페이지로 돌아가고</b> 싶어요. 트랙패드로 어떻게 할까요?',
-          choices: ['한 손가락으로 두 번 클릭하기', '두 손가락으로 옆으로 쓸기', '세 손가락으로 위로 쓸어올리기', '두 손가락을 벌리기'],
-          answer: 1,
+          question: '두 손가락으로 페이지 쓸어넘기기를 설정했어요. 웹에서 <b>이전 페이지로 돌아가려면</b> 어떻게 할까요?',
+          choices: ['한 손가락으로 두 번 클릭하기', '두 손가락을 벌리기', '세 손가락으로 위로 쓸어올리기', '두 손가락으로 옆으로 쓸기'],
+          answer: 3,
           hint: '책장을 넘기듯 옆으로 움직여요.',
           explain: '맞아요! 두 손가락으로 옆으로 쓸면 <b>페이지 쓸어넘기기</b>예요. 세 손가락 위로는 Mission Control, 두 손가락 벌리기는 확대예요.',
         },
@@ -192,45 +194,46 @@ export default {
           kind: 'ox',
           question: '친구가 말했어요. "Mission Control은 어떤 맥이든 <b>무조건 세 손가락</b>이야!" 맞는 말일까요?',
           answer: false,
+          hint: '다른 사람의 맥과 내 맥에서 트랙패드 설정이 같을까요?',
           explain: '아니에요. 맥에 따라 <b>네 손가락</b>일 수 있어요. 시스템 설정 &gt; 트랙패드 &gt; 추가 제스처에서 확인하고, 헷갈리면 <kbd>control</kbd>+<kbd>↑</kbd>을 써요.',
         },
         {
           type: 'real',
           title: '내 트랙패드 설정 확인하기',
           art: 'u1-trackpad-settings',
-          body: '<p>진짜 맥의 <b>시스템 설정</b>에서 트랙패드를 살펴봐요. 시스템 설정은 맥의 규칙을 정하는 조종실이에요.</p>',
+          body: '<p><b>시스템 설정</b>에서 내 트랙패드가 어떤 동작을 인식하도록 설정돼 있는지 확인해요.</p>',
           steps: [
             '화면 왼쪽 위 사과 모양 <b>Apple 메뉴</b>를 클릭하고 <b>시스템 설정</b>을 골라요.',
             '왼쪽 목록에서 <b>트랙패드</b>를 클릭해요.',
-            '<b>포인트 및 클릭</b>에서 <b>탭하여 클릭하기</b>를 켜고, 트랙패드를 톡 쳐서 클릭이 되는지 봐요.',
-            '<b>추가 제스처</b>에서 Mission Control이 세 손가락인지 네 손가락인지 확인하고, 그대로 쓸어올려 봐요.',
-            '이 페이지의 빈 곳을 두 손가락으로 클릭해 <b>단축 메뉴</b>를 열어 보고, <kbd>esc</kbd>로 닫아요.',
+            '<b>포인트 및 클릭</b>에서 <b>탭하여 클릭하기</b>가 켜져 있으면 가볍게 탭해 보고, 꺼져 있으면 눌러서 클릭해요.',
+            '<b>추가 제스처</b>에서 Mission Control 동작을 확인해요. 꺼져 있다면 <kbd>control</kbd>+<kbd>↑</kbd>를 써 보세요.',
+            '빈 곳을 두 손가락으로 클릭해 메뉴를 열고 <kbd>esc</kbd>로 닫아요. 안 되면 <kbd>control</kbd>을 누른 채 클릭하세요.',
           ],
-          checklist: ['탭하여 클릭하기를 켜고 톡 쳐 봤어요', '내 맥의 Mission Control 손가락 개수를 알아냈어요', '보조 클릭으로 단축 메뉴를 열어 봤어요'],
+          checklist: ['탭하여 클릭하기의 설정을 확인했어요', 'Mission Control 설정을 확인했어요', '보조 클릭으로 단축 메뉴를 열어 봤어요'],
         },
       ],
     },
 
-    // ─────────────────────────── 3. 특별한 키들 ───────────────────────────
+    // ─────────────────────────── 3. 키보드 기호와 기능 ───────────────────────────
     {
       id: 'mac-3-keys',
-      title: '특별한 키들',
-      summary: 'command, option, control, shift, fn과 return, delete, esc, tab의 자리를 찾아요.',
+      title: '키보드 기호와 기능',
+      summary: '단축키를 읽을 때 필요한 기호와 키의 위치를 찾아요.',
       minutes: 7,
       standards: ['CSTA 2017 1B-CS-01'],
       pair: false,
       steps: [
         {
           type: 'story',
-          title: '함께일 때 힘이 세지는 보조 키',
+          title: '다른 키와 조합하는 보조 키',
           art: 'u1-mod-keys',
           body: '<p>키보드 아래쪽에는 <b>보조 키</b>가 모여 있어요. 혼자서는 별일을 안 하지만, 다른 키와 <b>함께</b> 누르면 특별한 일을 해요.</p><p>맥에서 제일 많이 쓰는 건 <b>⌘ command</b>예요.</p>',
           tip: '⌃ control은 뾰족한 지붕, ⇧ shift는 속이 빈 화살표예요. 모양이 비슷해서 헷갈리기 쉬워요.',
-          say: '⌘ 모양이 네잎클로버 같죠? 맥의 대장 키예요!',
+          say: '⌘ 기호를 기억하세요. 복사와 붙여넣기에 자주 쓰는 키예요.',
         },
         {
           type: 'story',
-          title: '자주 쓰는 일꾼 키들',
+          title: '글을 편집할 때 쓰는 키',
           art: { name: 'keyboard', opts: { highlight: ['return', 'delete', 'esc', 'tab'], labels: false } },
           body: '<p><b>return</b>은 "이걸로 결정!" 또는 줄 바꾸기, <b>delete</b>는 바로 앞 글자 지우기예요.</p><p><b>esc</b>는 "그만, 취소!", <b>tab</b>은 다음 칸으로 건너뛰기예요.</p>',
           tip: '맥의 delete는 깜빡이는 막대(커서)의 <b>왼쪽</b> 글자를 지워요.',
@@ -244,8 +247,8 @@ export default {
         },
         {
           type: 'keyboard',
-          title: '키 찾기 놀이',
-          body: '<p>화면 키보드는 진짜 맥북 키보드와 똑같이 생겼어요. 이름을 보고 키를 찾아 눌러요.</p>',
+          title: '키보드에서 기호 찾기',
+          body: '<p>화면 키보드에서 이름에 맞는 키를 찾아 눌러 보세요. 모델에 따라 키의 모양이나 위치가 조금 달라요.</p>',
           mode: 'combo',
           tasks: [
             { goal: '<b>⌘ command</b> 키를 찾아 눌러요', keys: ['meta'], capture: false, hint: '스페이스 바 바로 왼쪽에 있어요.' },
@@ -261,8 +264,8 @@ export default {
           type: 'quiz',
           kind: 'choice',
           question: '<b>⌥</b> 모양 키의 이름은 무엇일까요?',
-          choices: ['command', 'option', 'control', 'shift'],
-          answer: 1,
+          choices: ['command', 'control', 'option', 'shift'],
+          answer: 2,
           hint: 'command 키 바로 왼쪽에 있는 키예요.',
           explain: '맞아요, ⌥는 <b>option</b>이에요. ⌘는 command, ⌃는 control, ⇧는 shift예요.',
         },
@@ -291,7 +294,7 @@ export default {
     {
       id: 'mac-4-hangul',
       title: '한/영 전환과 영어 타자',
-      summary: '메뉴 막대의 A/한을 보고 입력 소스를 바꾸고, 명령어를 영어로 쳐 봐요.',
+      summary: '한글과 영어를 바꾸고 짧은 명령어를 입력해요.',
       minutes: 8,
       standards: ['CSTA 2017 1B-CS-03'],
       pair: false,
@@ -300,8 +303,8 @@ export default {
           type: 'story',
           title: '지금 영어일까, 한글일까?',
           art: 'u1-input-source',
-          body: '<p>같은 키라도 <b>입력 소스</b>에 따라 다른 글자가 나와요. 입력 소스는 키보드가 지금 쓰고 있는 "언어 모자"예요.</p><p>화면 오른쪽 위 메뉴 막대에 <b>A</b>가 보이면 영어, <b>한</b>이 보이면 한글이에요.</p>',
-          say: '명령과 코드는 꼭 영어 모드에서! 이것만 기억해도 실수가 확 줄어요.',
+          body: '<p><b>입력 소스</b>는 어떤 언어와 자판으로 글자를 쓸지 정하는 설정이에요. 같은 키라도 설정에 따라 다른 글자가 나와요.</p><p>한국어와 영어를 쓰는 맥에서는 메뉴 막대에 보통 <b>A</b>(영어)나 <b>한</b>(한글)이 보여요.</p>',
+          say: '명령어가 이상하게 입력되면 먼저 입력 소스를 확인하세요.',
         },
         {
           type: 'story',
@@ -327,13 +330,13 @@ export default {
               ],
             },
           },
-          body: '<p>한글 모드에서 <code>ls</code>를 치면 <code>ㅣㄴ</code>이 나와서 컴퓨터가 못 알아들어요.</p><p>이상한 글자가 보이면 당황하지 말고, 영어 모드로 바꿔 다시 쳐요.</p>',
-          tip: '한글 모드에서는 숫자 1 왼쪽의 <code>`</code>(백틱) 자리에서 <b>₩</b>가 나와요.',
+          body: '<p>한글 두벌식에서 <code>ls</code>를 치면 <code>ㅣㄴ</code>이 나와서 컴퓨터가 못 알아들어요.</p><p>이상한 글자가 보이면 당황하지 말고, 영어 모드로 바꿔 다시 쳐요.</p>',
+          tip: '한국어 두벌식 설정에서는 숫자 1 왼쪽의 <code>`</code>(백틱) 키를 누르면 <b>₩</b>가 나올 수 있어요.',
         },
         {
           type: 'quiz',
           kind: 'choice',
-          question: '메뉴 막대에 <b>한</b>이 보이는 채로 <code>pwd</code>를 치면 화면에 무엇이 나올까요?',
+          question: '한글 두벌식에서 <code>pwd</code>를 치면 화면에 무엇이 나올까요?',
           choices: ['pwd', 'ㅔㅈㅇ', 'PWD', '아무것도 안 나와요'],
           code: [true, true, true, false],
           answer: 1,
@@ -343,8 +346,9 @@ export default {
         {
           type: 'quiz',
           kind: 'ox',
-          question: '한글 모드에서 숫자 1 왼쪽 키를 누르면 백틱(<code>`</code>) 대신 <b>₩</b>가 나와요.',
+          question: '한글 입력 상태에서는 백틱(<code>`</code>) 키를 눌러도 <b>₩</b>가 나올 수 있어요.',
           answer: true,
+          hint: '같은 키를 눌러도 메뉴 막대에 A가 보일 때와 한이 보일 때 결과가 달라질 수 있어요.',
           explain: '맞아요. 그래서 코드를 쓸 때는 메뉴 막대가 <b>A</b>(영어 모드)인지 먼저 확인해요.',
         },
         {
@@ -387,7 +391,7 @@ export default {
     {
       id: 'mac-5-screen',
       title: '화면 구성',
-      summary: '메뉴 막대, Dock, 데스크탑, 창 버튼의 이름과 하는 일을 알아봐요.',
+      summary: '메뉴 막대와 Dock, 데스크탑과 창의 역할을 알아봐요.',
       minutes: 7,
       standards: ['2022 정보 [9정01-01]', 'CSTA 2017 1B-CS-02'],
       pair: false,
@@ -397,7 +401,7 @@ export default {
           title: '맥 화면의 네 구역',
           art: { name: 'desktop', opts: { labels: true } },
           body: '<p>맥 화면은 맨 위 <b>메뉴 막대</b>, 맨 아래 <b>Dock</b>, 그 사이 넓은 <b>데스크탑</b>, 그 위에 뜨는 <b>창</b>으로 나뉘어요.</p><p>책상으로 치면 데스크탑은 책상 위, 창은 펼쳐 놓은 공책이에요.</p>',
-          say: '{name}, 오늘은 화면 지도를 그려 봐요. 이름을 알면 길을 잃지 않아요!',
+          say: '내 화면에서 그림과 같은 부분을 찾아보세요.',
         },
         {
           type: 'story',
@@ -408,16 +412,17 @@ export default {
         },
         {
           type: 'story',
-          title: '맨 아래의 Dock',
+          title: '앱을 모아 두는 Dock',
           art: 'u1-dock',
           body: '<p><b>Dock</b>은 앱을 꽂아 두는 선반이에요. 아이콘을 한 번 클릭하면 앱이 열려요.</p><p>앱 아래에 작은 <b>점</b>이 있으면 그 앱이 지금 켜져 있다는 뜻이에요.</p>',
-          tip: '맨 왼쪽은 파일을 찾는 <b>Finder</b>, 맨 오른쪽은 <b>휴지통</b>이에요.',
+          tip: '기본 위치는 아래쪽이에요. 위치를 바꾸거나 Dock과 실행 중인 앱 표시를 숨길 수도 있어요.',
         },
         {
           type: 'quiz',
           kind: 'ox',
           question: 'Dock에서 앱 아이콘 아래에 작은 <b>점</b>이 있으면, 그 앱은 지금 켜져 있어요.',
           answer: true,
+          hint: '창을 닫은 뒤에도 Dock에 남아 있는 작은 점은 무엇을 알려 줄까요?',
           explain: '맞아요. 점은 "이 앱이 켜져 있어요"라는 표시예요. 창이 안 보여도 앱은 켜져 있을 수 있어요.',
         },
         {
@@ -431,10 +436,10 @@ export default {
           kind: 'choice',
           question: '그림에서 <b>3번</b>이 가리키는 곳의 이름은 무엇일까요?',
           art: 'u1-screen-numbers',
-          choices: ['Dock', '데스크탑', '메뉴 막대', 'Finder 창'],
-          answer: 1,
+          choices: ['Dock', 'Finder 창', '메뉴 막대', '데스크탑'],
+          answer: 3,
           hint: '책상으로 치면 책상 위예요.',
-          explain: '맞아요. 창 뒤의 넓은 바탕이 <b>데스크탑</b>이에요. 1번은 메뉴 막대, 2번은 Finder 창, 4번은 Dock이에요.',
+          explain: '그림 속 3번이 가리키는 넓은 바탕은 <b>데스크탑</b>이에요. 그림에서 1번은 메뉴 막대, 2번은 Finder 창, 4번은 Dock이에요.',
         },
         {
           type: 'sort',
@@ -460,7 +465,7 @@ export default {
         {
           type: 'quiz',
           kind: 'input',
-          question: '앱 아이콘이 줄지어 있는 화면 맨 아래 선반의 이름을 영어로 써 보세요.',
+          question: '기본 설정에서 화면 맨 아래에 앱 아이콘이 모여 있는 곳의 영어 이름을 써 보세요.',
           answer: ['Dock', 'dock', 'DOCK'],
           placeholder: '영어로 써요',
           hint: 'D로 시작하는 네 글자예요.',
@@ -470,10 +475,10 @@ export default {
           type: 'real',
           title: '내 화면에서 찾아봐요',
           art: { name: 'desktop', opts: { labels: true } },
-          body: '<p>진짜 맥 화면에서 오늘 배운 곳을 하나씩 찾아봐요.</p>',
+          body: '<p>오늘 배운 부분을 찾아봐요. Dock이 숨겨져 있으면 화면 아래나 옆 가장자리에 포인터를 가져가 보세요.</p>',
           steps: [
             '메뉴 막대에서 <b>Apple 메뉴</b>, 지금 쓰는 앱 이름, <b>A/한</b>, 시계를 차례로 찾아요.',
-            'Dock에서 아래에 <b>점</b>이 있는 앱이 몇 개인지 세어 봐요.',
+            'Dock에서 실행 중인 앱의 <b>점</b>을 찾아요. 표시가 꺼져 있다면 <kbd>⌘</kbd>+<kbd>tab</kbd>으로 확인해도 돼요.',
             '이 브라우저 창의 <b>노란 버튼</b>을 눌러 Dock으로 내려요.',
             'Dock 오른쪽에 생긴 작은 창 그림(또는 브라우저 아이콘)을 클릭해 다시 꺼내요.',
           ],
@@ -482,11 +487,11 @@ export default {
       ],
     },
 
-    // ─────────────────────────── 6. 앱 열고·바꾸고·끝내기 ───────────────────────────
+    // ─────────────────────────── 6. 앱 열기와 전환, 종료 ───────────────────────────
     {
       id: 'mac-6-apps',
-      title: '앱 열고·바꾸고·끝내기',
-      summary: 'Spotlight로 앱을 열고, ⌘tab으로 바꾸고, 창 닫기와 앱 끝내기의 차이를 알아봐요.',
+      title: '앱 열기와 전환, 종료',
+      summary: '앱을 찾아 열고 바꿔 보며 창 닫기와 앱 종료를 비교해요.',
       minutes: 8,
       standards: ['2022 정보 [9정01-01]', 'CSTA 2017 1B-CS-03'],
       pair: false,
@@ -526,13 +531,14 @@ export default {
           kind: 'ox',
           question: '창의 빨간 버튼을 누르면, 앱이 <b>언제나</b> 완전히 꺼져요.',
           answer: false,
+          hint: '창을 닫은 뒤에도 Dock의 앱 아이콘 아래에 점이 남을 때가 있어요.',
           explain: '아니에요. 빨간 버튼은 보통 창만 닫아요. Dock에 점이 남아 있으면 앱은 아직 켜져 있어요. 완전히 끝내려면 <kbd>⌘</kbd>+<kbd>Q</kbd>!',
         },
         {
           type: 'story',
           title: '앱이 멈췄을 때: 강제 종료',
           art: 'u1-force-quit',
-          body: '<p>무지개 공이 계속 돌고 아무것도 눌리지 않으면 앱이 멈춘 거예요.</p><p><kbd>option</kbd>+<kbd>⌘</kbd>+<kbd>esc</kbd>를 누르고, 멈춘 앱을 골라 <b>강제 종료</b>를 눌러요.</p>',
+          body: '<p>무지개 공이 계속 돈다면 앱이 바쁜 상태일 수 있어요. 잠시 기다린 다음 <kbd>⌘</kbd>+<kbd>Q</kbd>로 정상 종료를 시도하세요.</p><p>계속 응답이 없을 때만 <kbd>option</kbd>+<kbd>⌘</kbd>+<kbd>esc</kbd>를 누르고 멈춘 앱을 골라 <b>강제 종료</b>해요.</p>',
           tip: '강제 종료하면 저장하지 않은 내용은 사라질 수 있어요. 조금 기다려 봐도 안 될 때만 써요.',
         },
         {
@@ -560,30 +566,30 @@ export default {
           type: 'real',
           title: '메모 앱 열고, 닫고, 끝내기',
           art: 'u1-close-vs-quit',
-          body: '<p>진짜 맥에서 앱을 열고 닫아 보며 Dock의 점을 지켜봐요.</p>',
+          body: '<p>메모 앱으로 창 닫기와 앱 종료를 비교해 보세요. Dock에 점이 안 보이면 <kbd>⌘</kbd>+<kbd>tab</kbd> 목록에서 확인해요.</p>',
           steps: [
             '<kbd>⌘</kbd>+<kbd>스페이스 바</kbd>를 누르고 <b>메모</b>를 쓴 다음 <kbd>return</kbd>을 눌러요.',
             '<kbd>⌘</kbd>+<kbd>tab</kbd>으로 이 브라우저로 왔다가, 다시 메모로 가 봐요.',
             '메모 창의 <b>빨간 버튼</b>을 누르고, Dock의 메모 아래에 점이 남았는지 봐요.',
             'Dock에서 메모를 클릭해 다시 연 다음 <kbd>⌘</kbd>+<kbd>Q</kbd>를 눌러요. 이번엔 점이(또는 아이콘이) 사라졌나요?',
           ],
-          checklist: ['Spotlight로 메모를 열었어요', '⌘tab으로 앱을 바꿔 봤어요', '빨간 버튼 뒤에도 점이 남는 걸 봤어요', '⌘Q로 메모를 끝냈어요'],
+          checklist: ['Spotlight로 메모를 열었어요', '⌘tab으로 앱을 바꿔 봤어요', '창을 닫은 뒤에도 앱이 실행 중인지 확인했어요', '⌘Q로 메모를 끝냈어요'],
         },
       ],
     },
 
-    // ─────────────────────────── 7. 마법의 단축키 ───────────────────────────
+    // ─────────────────────────── 7. 자주 쓰는 단축키 ───────────────────────────
     {
       id: 'mac-7-shortcuts',
-      title: '마법의 단축키',
-      summary: '복사하기, 붙여넣기, 오려두기, 실행 취소, 모두 선택을 진짜 글상자에서 해 봐요.',
+      title: '자주 쓰는 단축키',
+      summary: '글을 복사하고 옮기고, 실수하면 실행 취소로 되돌려요.',
       minutes: 8,
       standards: ['CSTA 2017 1A-DA-05'],
       pair: false,
       steps: [
         {
           type: 'story',
-          title: '키 두 개로 부리는 마법',
+          title: '메뉴에서 단축키 찾기',
           art: 'u1-shortcut-cards',
           body: '<p><b>단축키</b>는 메뉴를 찾아 누르는 대신 키 두세 개로 한 번에 가는 지름길이에요. 대부분 <kbd>⌘</kbd>와 글자 키 하나의 짝이에요.</p><p>메뉴 막대의 <b>편집</b> 메뉴를 열면 옆에 단축키가 적혀 있어요.</p>',
           say: '⌘C, ⌘V만 알아도 손이 훨씬 편해져요!',
@@ -592,7 +598,7 @@ export default {
           type: 'story',
           title: '복사하기와 붙여넣기',
           art: 'u1-clipboard',
-          body: '<p>글을 고르고 <kbd>⌘</kbd>+<kbd>C</kbd>를 누르면 <b>클립보드</b>에 복사돼요. 클립보드는 눈에 안 보이는 손바닥 같은 곳이에요.</p><p>원하는 곳을 클릭하고 <kbd>⌘</kbd>+<kbd>V</kbd>를 누르면 그대로 <b>붙여넣기</b> 돼요.</p>',
+          body: '<p>글을 고르고 <kbd>⌘</kbd>+<kbd>C</kbd>를 누르면 <b>클립보드</b>에 복사돼요. 클립보드는 복사한 내용을 잠시 보관하는 곳이에요.</p><p>원하는 곳을 클릭하고 <kbd>⌘</kbd>+<kbd>V</kbd>를 누르면 그대로 <b>붙여넣기</b> 돼요.</p>',
           tip: '<kbd>⌘</kbd>+<kbd>X</kbd> <b>오려두기</b>는 복사하면서 원래 자리의 글을 빼 와요. 글을 옮길 때 써요.',
         },
         {
@@ -604,8 +610,8 @@ export default {
         },
         {
           type: 'keyboard',
-          title: '진짜 키보드로 눌러 봐요',
-          body: '<p>이번엔 진짜 키보드로 하나씩 눌러 봐요. <kbd>⌘</kbd>를 누른 채 글자 키를 톡!</p>',
+          title: '맥북 키보드로 단축키 연습하기',
+          body: '<p>맥북 키보드로 직접 눌러 보세요. <kbd>⌘</kbd>를 누른 채 글자 키를 눌러요.</p>',
           mode: 'combo',
           tasks: [
             { goal: '<b>복사하기</b>', keys: ['meta', 'c'], capture: true, hint: 'command를 누른 채 C (Copy의 C)' },
@@ -618,8 +624,8 @@ export default {
         },
         {
           type: 'keyboard',
-          title: '연습장에서 진짜로 해 봐요',
-          body: '<p>이 글상자 안에서 단축키를 쓰면 진짜로 복사되고 붙여넣어져요. 실수하면 <kbd>⌘</kbd>+<kbd>Z</kbd>!</p>',
+          title: '연습장에서 단축키 쓰기',
+          body: '<p>문장을 두 번 붙여 넣었다면 <kbd>⌘</kbd>+<kbd>Z</kbd>로 되돌릴 수 있어요.</p>',
           mode: 'text',
           initialText: PRACTICE,
           tasks: [
@@ -632,13 +638,13 @@ export default {
             {
               goal: '<kbd>⌘</kbd>+<kbd>C</kbd>로 복사하고, 글 맨 끝을 클릭한 다음 <kbd>⌘</kbd>+<kbd>V</kbd>로 붙여넣어요. 문장이 두 번 보이면 성공!',
               hint: '붙여넣기 전에 글 맨 끝을 클릭해서 선택을 풀어요. 안 그러면 고른 글 위에 덮어써져요.',
-              check: ({ text, events }) => used(events, 'meta+c') && used(events, 'meta+v') && countOf(text, '깜빡이는') >= 2,
+              check: ({ text, events }) => used(events, 'meta+c') && used(events, 'meta+v') && countOf(text, PRACTICE) >= 2,
               solution: { text: PRACTICE + PRACTICE, combos: [['meta', 'c'], ['meta', 'v']] },
             },
             {
               goal: '<kbd>⌘</kbd>+<kbd>Z</kbd>로 방금 붙여넣은 걸 <b>실행 취소</b>해요. 문장이 하나만 남으면 성공!',
               hint: '여러 번 눌러도 괜찮아요. 너무 많이 지웠다면 ⇧⌘Z로 다시 앞으로!',
-              check: ({ text, events }) => lastAt(events, 'meta+z') > lastAt(events, 'meta+v') && countOf(text, '깜빡이는') === 1,
+              check: ({ text, events }) => lastAt(events, 'meta+z') > lastAt(events, 'meta+v') && countOf(text, PRACTICE) === 1,
               solution: { text: PRACTICE, combos: [['meta', 'z']] },
             },
             {
@@ -669,8 +675,8 @@ export default {
           type: 'quiz',
           kind: 'choice',
           question: '열심히 쓴 글을 실수로 몽땅 지워 버렸어요! 가장 먼저 누를 단축키는?',
-          choices: ['⌘Q', '⌘Z', '⌘A', '⌘S'],
-          answer: 1,
+          choices: ['⌘Q', '⌘A', '⌘Z', '⌘S'],
+          answer: 2,
           hint: '"방금 한 일 되돌리기"예요.',
           explain: '맞아요! <b>⌘Z 실행 취소</b>로 방금 지운 걸 되돌려요. ⌘Q를 누르면 앱이 끝나 버리니 조심해요.',
         },
@@ -690,16 +696,16 @@ export default {
           body: '<p>단축키는 앱이 달라도 똑같이 통해요. 메모에서 쓴 글을 이 페이지로 옮겨 와 봐요.</p>',
           steps: [
             '<kbd>⌘</kbd>+<kbd>스페이스 바</kbd>로 <b>메모</b>를 열고, <kbd>⌘</kbd>+<kbd>N</kbd>으로 새 메모를 만들어요.',
-            '한글 모드로 바꿔 <b>깜빡이 최고</b>라고 써요.',
+            '한글 모드로 바꿔 <b>과학 발표 준비</b>라고 써요.',
             '<kbd>⌘</kbd>+<kbd>A</kbd>로 모두 선택하고 <kbd>⌘</kbd>+<kbd>C</kbd>로 복사해요.',
             '<kbd>⌘</kbd>+<kbd>tab</kbd>으로 이 브라우저로 돌아와 아래 칸을 클릭하고 <kbd>⌘</kbd>+<kbd>V</kbd>를 눌러요.',
           ],
           checklist: ['메모에 글을 썼어요', '⌘A, ⌘C로 복사했어요', '⌘tab으로 브라우저에 돌아왔어요'],
           verify: {
             label: '메모에서 복사한 글을 여기에 <kbd>⌘</kbd>+<kbd>V</kbd>로 붙여 넣어요',
-            pattern: '깜빡이',
-            example: '깜빡이 최고',
-            explainFail: '<b>깜빡이</b>가 들어간 글을 붙여 넣어야 해요. 메모에서 다시 ⌘A, ⌘C 해 봐요.',
+            pattern: '^과학 발표 준비$',
+            example: '과학 발표 준비',
+            explainFail: '<b>과학 발표 준비</b>만 복사했는지 확인하세요. 새 메모에서 ⌘A, ⌘C를 다시 해 봐요.',
           },
         },
       ],
@@ -709,7 +715,7 @@ export default {
     {
       id: 'mac-8-screenshot',
       title: '화면 찍기',
-      summary: '⇧⌘3, ⇧⌘4, ⇧⌘5로 스크린샷을 찍고, 데스크탑에서 파일을 찾아봐요.',
+      summary: '필요한 부분을 캡처하고 저장된 파일을 찾아봐요.',
       minutes: 7,
       standards: ['CSTA 2017 1A-DA-05'],
       pair: false,
@@ -719,7 +725,7 @@ export default {
           title: '화면을 사진으로 찍어요',
           art: 'u1-screenshot-kinds',
           body: '<p><b>스크린샷</b>은 화면을 그대로 찍은 사진이에요. 카메라 없이 키 세 개로 찍어요.</p><p><kbd>⇧</kbd>+<kbd>⌘</kbd>에 숫자 <b>3</b>은 화면 전체, <b>4</b>는 고른 부분, <b>5</b>는 스크린샷 도구예요.</p>',
-          say: '찰칵! 숫자 3, 4, 5만 기억하면 돼요.',
+          say: '다음 과학 발표에는 필요한 그림 부분만 캡처해 볼까요?',
         },
         {
           type: 'story',
@@ -732,7 +738,7 @@ export default {
           type: 'story',
           title: '찍은 사진은 어디로 갈까?',
           art: 'u1-screenshot-file',
-          body: '<p>찍자마자 화면 오른쪽 아래에 작은 그림이 잠깐 떠요. 그대로 두면 <b>데스크탑</b>에 <b>스크린샷</b>으로 시작하는 이름의 그림 파일로 저장돼요.</p><p>이름 뒤에는 찍은 날짜와 시간이 붙어요.</p>',
+          body: '<p>기본 설정에서는 <b>데스크탑</b>에 날짜와 시간이 붙은 스크린샷 파일이 생겨요. 화면 구석에 작은 미리보기가 잠깐 뜰 수도 있어요.</p><p>파일이 안 보이면 <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>5</kbd>를 누르고 <b>옵션</b>에서 저장 위치를 확인해요. 확인 후 <kbd>esc</kbd>로 닫아요.</p>',
           tip: '스크린샷을 다른 사람에게 보내기 전에, 내 이름이나 주소 같은 정보가 찍히지 않았는지 꼭 확인해요.',
           say: '유닛 2에서는 이렇게 생긴 파일을 폴더에 정리하는 법을 배워요!',
         },
@@ -759,9 +765,10 @@ export default {
         {
           type: 'quiz',
           kind: 'ox',
-          question: '스크린샷은 따로 바꾸지 않았다면 <b>데스크탑</b>에 저장돼요.',
-          answer: true,
-          explain: '맞아요. 데스크탑에 <b>스크린샷</b>으로 시작하는 이름으로 저장돼요. ⇧⌘5 도구의 옵션에서 저장 위치를 바꿀 수도 있어요.',
+          question: '맥에서 스크린샷을 찍으면 저장 위치를 따로 바꾸지 않아도 <b>다운로드</b> 폴더에 저장돼요.',
+          answer: false,
+          hint: '스크린샷을 찍고 나서 창을 옆으로 옮겨 보면 화면 배경 위에 새 파일이 보이곤 해요.',
+          explain: '기본 저장 위치는 <b>데스크탑</b>이에요. <kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>5</kbd>를 누르고 옵션에서 위치를 바꿀 수 있어요.',
         },
         {
           type: 'quiz',
@@ -774,16 +781,16 @@ export default {
         },
         {
           type: 'real',
-          title: '찍고, 데스크탑에서 찾기',
+          title: '캡처한 파일 찾기',
           art: 'u1-screenshot-file',
           body: '<p>진짜로 찍고, 찍은 파일을 Finder에서 찾아봐요. 유닛 2에서는 이런 스크린샷 파일을 폴더에 정리해요.</p>',
           steps: [
             '<kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>4</kbd>를 누르고, 이 페이지의 제목 부분을 끌어서 찍어요.',
-            '오른쪽 아래 작은 그림이 사라질 때까지 잠깐 기다려요.',
-            'Dock 맨 왼쪽의 <b>Finder</b>를 클릭하고, 왼쪽 목록에서 <b>데스크탑</b>을 골라요.',
-            '<b>스크린샷</b>으로 시작하는 파일을 찾아 두 번 클릭해 열어 봐요.',
+            '이름이나 알림이 찍히지 않았는지 확인하세요. 미리보기가 있으면 사라질 때까지 기다려요.',
+            '<b>Finder</b>에서 저장 위치를 열어요. 기본은 데스크탑이에요. 파일이 없다면 <kbd>⇧⌘5</kbd>의 <b>옵션</b>을 확인해요.',
+            '방금 찍은 시간과 파일 이름을 확인해 두 번 클릭해 열어요.',
           ],
-          checklist: ['⇧⌘4로 찍었어요', 'Finder의 데스크탑에서 파일을 찾았어요', '파일을 열어 내가 찍은 그림을 확인했어요'],
+          checklist: ['⇧⌘4로 찍었어요', 'Finder에서 저장된 파일을 찾았어요', '파일을 열어 내가 찍은 그림을 확인했어요'],
         },
       ],
     },
@@ -799,7 +806,7 @@ export default {
       steps: [
         {
           type: 'story',
-          title: '두 창을 사이좋게 반반',
+          title: '두 창을 한 화면에 나란히',
           art: 'u1-tile',
           body: '<p>왼쪽엔 이 사이트, 오른쪽엔 메모를 띄우면 창을 왔다 갔다 할 필요가 없어요.</p><p>바닥 타일을 빈틈없이 깔듯, 창을 화면 <b>절반씩</b> 딱 맞춰 놓을 수 있어요.</p>',
           say: '방법이 세 가지예요. 내 맥에서 되는 걸 골라 쓰면 돼요!',
@@ -841,8 +848,9 @@ export default {
         {
           type: 'quiz',
           kind: 'ox',
-          question: '초록 버튼에 포인터를 올려 기다리지 않고 <b>바로 클릭하면</b>, 창이 전체 화면이 돼요.',
+          question: '전체 화면을 지원하는 일반 창에서 <b>초록 버튼을 한 번 클릭하면</b> 전체 화면으로 바뀌어요.',
           answer: true,
+          hint: '창을 화면 가득 쓰고 싶을 때 왼쪽 위의 어떤 색 버튼을 눌렀나요?',
           explain: '맞아요. 전체 화면에서 나오려면 포인터를 화면 맨 위로 올려서 나타나는 초록 버튼을 다시 눌러요.',
         },
         {
@@ -868,31 +876,31 @@ export default {
       ],
     },
 
-    // ─────────────────────────── 10. 보스: 맥북 조종사 시험 ───────────────────────────
+    // ─────────────────────────── 10. 보스: 실전 미션 · 단축키 메모 ───────────────────────────
     {
       id: 'mac-10-boss',
-      title: '맥북 조종사 시험',
-      summary: '키, 제스처, 앱, 창, 스크린샷을 섞은 마지막 시험이에요.',
+      title: '실전 미션 · 단축키 메모',
+      summary: '메모에 자주 쓰는 단축키를 정리하고 화면을 캡처해요.',
       minutes: 8,
       standards: ['CSTA 2017 1B-CS-02', 'CSTA 2017 1B-CS-03', '2022 정보 [9정01-01]'],
       pair: false,
       steps: [
         {
           type: 'story',
-          title: '조종사 시험장에 왔어요',
+          title: '단축키 메모를 만들어 볼까요?',
           art: 'u1-pilot',
-          body: '<p>{name}, 지금까지 키, 제스처, 앱, 창을 모두 배웠어요. 이제 <b>맥북 조종사</b> 시험을 볼 차례예요!</p><p>틀려도 괜찮아요. 설명을 읽고 다시 하면 진짜 실력이 돼요.</p>',
-          say: '준비됐나요? 조종석에 앉아요. 출발!',
+          body: '<p>맥북으로 과제를 하다가 단축키가 생각나지 않을 때 볼 메모를 만들어 봐요.</p><p>그전에 제스처, 앱과 창, 단축키를 얼마나 기억하는지 확인해 볼까요?</p>',
+          say: '모르는 단축키는 힌트를 확인한 뒤 직접 눌러 보세요.',
         },
         {
           type: 'quiz',
           kind: 'choice',
           question: '그림에서 <b>2번</b>이 가리키는 곳은 어디일까요?',
           art: { name: 'u1-screen-numbers', opts: { marks: ['dock', 'control-center', 'window', 'apple-menu'] } },
-          choices: ['Apple 메뉴', '제어 센터', 'Dock', '입력 소스'],
-          answer: 1,
+          choices: ['Apple 메뉴', '입력 소스', 'Dock', '제어 센터'],
+          answer: 3,
           hint: '메뉴 막대 오른쪽, 스위치 두 개가 겹친 모양이에요.',
-          explain: '맞아요. 2번은 <b>제어 센터</b>예요. 1번은 Dock, 3번은 창, 4번은 Apple 메뉴예요.',
+          explain: '그림 속 2번은 <b>제어 센터</b>예요. 그림에서 1번은 Dock, 3번은 창, 4번은 Apple 메뉴예요.',
         },
         {
           type: 'quiz',
@@ -908,11 +916,12 @@ export default {
           kind: 'ox',
           question: '창의 <b>노란 버튼</b>을 누르면 창이 Dock으로 내려가요(최소화).',
           answer: true,
+          hint: '나중에 다시 볼 창을 잠시 치워 두는 버튼을 떠올려 봐요.',
           explain: '맞아요. Dock에서 그 창을 클릭하면 다시 꺼낼 수 있어요. 빨강은 닫기, 초록은 전체 화면이에요.',
         },
         {
           type: 'keyboard',
-          title: '단축키 콤보 시험',
+          title: '화면 키보드로 단축키 연습',
           body: '<p>진짜 키보드 과제와 화면 키보드 과제가 섞여 있어요. 이번엔 누를 키를 가려 뒀으니 <b>기억해서</b> 눌러요.</p><p>한 번 틀리거나 💡 힌트를 누르면 키가 보여요.</p>',
           mode: 'combo',
           reveal: false,
@@ -951,7 +960,7 @@ export default {
         {
           type: 'quiz',
           kind: 'order',
-          question: '스크린샷을 찍고 그 파일을 열어 보는 순서대로 골라요.',
+          question: '저장 위치가 데스크탑일 때, 스크린샷을 찍고 여는 순서대로 골라요.',
           choices: ['Finder에서 데스크탑을 열어요', '⇧⌘4를 눌러요', '찍을 곳을 끌어서 골라요', '스크린샷 파일을 두 번 클릭해요'],
           answer: [1, 2, 0, 3],
           hint: '찍는 게 먼저, 찾는 게 나중이에요.',
@@ -960,7 +969,7 @@ export default {
         {
           type: 'quiz',
           kind: 'choice',
-          question: '그림 앱이 멈춰서 무지개 공만 빙글빙글 돌아요. 한참 기다려도 그대로예요. 어떻게 할까요?',
+          question: '그림 앱이 한참 기다려도 응답이 없어요. <kbd>⌘</kbd>+<kbd>Q</kbd>로도 종료되지 않으면 어떻게 할까요?',
           choices: ['맥북 뚜껑을 세게 닫아요', 'option + ⌘ + esc를 누르고 그 앱을 강제 종료해요', '⌘C를 여러 번 눌러요', '트랙패드를 세게 두드려요'],
           answer: 1,
           hint: '멈춘 앱만 골라서 끄는 창이 있어요.',
@@ -968,13 +977,13 @@ export default {
         },
         {
           type: 'real',
-          title: '마지막 비행: 실전 미션',
+          title: '단축키 메모를 캡처해요',
           art: 'u1-tile',
-          body: '<p>오늘 배운 걸 한 번에 써 보는 실전 미션이에요. 다 해내면 맥북 조종사예요!</p>',
+          body: '<p>나만의 단축키 메모를 만들고 필요한 부분만 캡처해요.</p>',
           steps: [
-            '<kbd>⌘</kbd>+<kbd>스페이스 바</kbd>로 메모를 열고, 이 브라우저와 메모를 화면 반반으로 나란히 놓아요.',
-            '메모에 오늘 배운 단축키 세 개를 써요. 한/영을 바꿔 가며 써 봐요. (예: command C 복사하기)',
-            '<kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>3</kbd>으로 나란히 놓은 화면을 찍고, Finder의 데스크탑에서 파일을 찾아요.',
+            '<kbd>⌘</kbd>+<kbd>스페이스 바</kbd>로 메모를 열고 <kbd>⌘</kbd>+<kbd>N</kbd>으로 새 메모를 만들어요. 이 브라우저와 메모를 나란히 놓아요.',
+            '새 메모에 단축키 세 개와 기능을 써요. 예를 들어 ‘command C 복사하기’라고 적어요.',
+            '<kbd>⇧</kbd>+<kbd>⌘</kbd>+<kbd>4</kbd>로 새 메모의 글 부분만 찍어요. 저장한 곳을 Finder에서 찾아요.',
           ],
           checklist: ['두 창을 반반으로 놓았어요', '한/영을 바꿔 가며 단축키 세 개를 썼어요', '화면을 찍고 파일을 찾았어요'],
         },

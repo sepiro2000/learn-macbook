@@ -62,3 +62,15 @@ export function findStepByKey(key) {
   const step = found.lesson.steps[index]
   return step ? { key, unit: found.unit, lesson: found.lesson, step, index } : null
 }
+
+// 보호자 표시가 개별 실습에만 붙어 있어도 레슨 목록에서 빠지지 않게 한다.
+export function withParent(lesson) {
+  return Boolean(lesson.pair || lesson.steps.some((s) => s.pair))
+}
+
+export function unitStats(unit, store) {
+  const total = unit.lessons.length
+  const done = unit.lessons.filter((l) => store.isLessonDone(l.id)).length
+  const minutes = unit.lessons.reduce((sum, l) => sum + l.minutes, 0)
+  return { total, done, minutes }
+}

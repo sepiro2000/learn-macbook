@@ -5,7 +5,7 @@
 // 사용법:
 //   node scripts/shot.mjs '#/' /tmp/map.png
 //   node scripts/shot.mjs '#/lesson/files-1' /tmp/l.png --width 1280 --height 800
-//   node scripts/shot.mjs '#/' /tmp/new.png --fresh            # 진도 없이(첫 방문 온보딩 화면)
+//   node scripts/shot.mjs '#/' /tmp/new.png --fresh            # 진도 없이(첫 방문 학습 홈)
 //   node scripts/shot.mjs '#/' /tmp/all.png --unlock --full    # 모두 열기 + 전체 페이지
 //   node scripts/shot.mjs '#/playground' /tmp/t.png --type 'ls' --type 'cd Desktop'   # 터미널에 입력
 //   node scripts/shot.mjs '#/' /tmp/x.png --eval 'document.title'                      # 페이지에서 JS 평가

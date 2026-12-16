@@ -23,7 +23,7 @@
 //   u8-202020         20-20-20 규칙 (시계 · 모래시계 · 먼 나무)
 //   u8-posture        바른 자세 (mode: 'bad'면 구부정한 자세, 번호 없이)
 //   u8-night          밤 습관: 밝기 키(F1·F2), 자기 전 화면 끄기
-//   u8-boss           디지털 수호대 시험 (done: true면 '합격!')
+//   u8-boss           디지털 안전 미션 (done: true면 '합격!')
 
 import {
   PALETTE as P, R, uid, shade, alpha, mix, textWidth, wrapText, text, textLines, svg, pill, arrow, callout, icon,
@@ -477,7 +477,7 @@ ART['u8-clickfix'] = (o = {}) => {
   s += text('클립보드에 몰래 넣어 둔 명령', { x: 78, y: cy - 8, size: 18, weight: 800, anchor: 'start', fill: P.inkSoft })
   s += `<rect x="78" y="${cy + 2}" width="300" height="22" rx="6" fill="${P.termBg}"/>`
   for (let i = 0; i < 9; i++) s += `<rect x="${88 + i * 31}" y="${cy + 8}" width="${22 - (i % 3) * 4}" height="10" rx="3" fill="#4A4A62"/>`
-  if (showStamp) s += stamp({ x: 530, y: 104, label: '100% 가짜!', size: 30, angle: 10 })
+  if (showStamp) s += stamp({ x: 530, y: 104, label: '멈추세요!', size: 30, angle: 10 })
   s += speechBubble({ x: 410, y: 340, w: 128, text: '터미널을?!', size: 18, tail: 'right', tailAt: 0.5 })
   s += mascot({ x: 584, y: 398, size: 62, mood: 'wow' })
   return svg({ w: W, h: H, title: '가짜 로봇 확인 화면(ClickFix): “로봇이 아닌지 확인하려면 터미널을 열고 command+V로 붙여넣고 return을 누르세요”라고 해요. 사이트가 몰래 클립보드에 나쁜 명령을 넣어 두었어요. 100% 가짜예요', body: s })
@@ -864,7 +864,10 @@ function bookStack({ x = 0, y = 0, n = 4 } = {}) {
   return s
 }
 
-ART['u8-ai-guess'] = () => {
+ART['u8-ai-guess'] = ({ sunny = 7 } = {}) => {
+  // 열 개의 예문에서 가장 많이 나온 표현을 고르는 작은 모형. 실제 AI의 신뢰도가 아니다.
+  const cloudy = 10 - sunny
+  const prediction = sunny === cloudy ? '?' : sunny > cloudy ? '맑아요' : '흐려요'
   const W = 640
   const H = 330
   let s = groundShadow({ x: 128, y: 306, w: 190 })
@@ -877,20 +880,18 @@ ART['u8-ai-guess'] = () => {
   s += card({ x, y, w, h: 286, r: 20, fill: '#fff', stroke: P.line, lip: 6 })
   s += text('오늘 하늘이 정말', { x: x + 24, y: y + 46, size: 22, weight: 800, anchor: 'start' })
   s += `<rect x="${x + 214}" y="${y + 22}" width="108" height="34" rx="9" fill="${P.brandSoft}" stroke="${P.brand}" stroke-width="2.5" stroke-dasharray="6 5"/>`
-  s += text('?', { x: x + 268, y: y + 40, size: 22, weight: 900, fill: P.brand, valign: 'middle' })
-  s += text('다음에 올 말은?', { x: x + 24, y: y + 86, size: 15, weight: 700, fill: P.inkSoft, anchor: 'start' })
-  const opts = [['맑아요', 0.7, P.ok], ['파래요', 0.22, P.info], ['바나나', 0.01, P.inkFaint]]
-  opts.forEach(([t, p, c], i) => {
-    const yy = y + 122 + i * 46
-    s += text(t, { x: x + 24, y: yy, size: 19, weight: 800, anchor: 'start', valign: 'middle' })
-    const bx = x + 104
-    const bw = 190
-    s += `<rect x="${bx}" y="${yy - 11}" width="${bw}" height="22" rx="11" fill="${P.line}"/>`
-    s += `<rect x="${bx}" y="${yy - 11}" width="${R(Math.max(10, bw * p))}" height="22" rx="11" fill="${c}"/>`
-    s += text(`${Math.round(p * 100)}%`, { x: x + w - 20, y: yy, size: 15, weight: 800, anchor: 'end', valign: 'middle', fill: P.inkSoft })
-  })
-  s += text('가장 그럴듯한 말을 골라 이어 붙여요', { x: x + w / 2, y: y + 266, size: 15, weight: 700, fill: P.inkSoft, maxWidth: w - 30 })
-  return svg({ w: W, h: H, title: 'AI 채팅은 책 더미처럼 많은 글을 읽고 배워서, “오늘 하늘이 정말” 다음에 올 말로 맑아요(70%), 파래요(22%), 바나나(1%) 중 가장 그럴듯한 말을 골라 이어 붙여요', body: s })
+  s += text(prediction, { x: x + 268, y: y + 40, size: 21, weight: 900, fill: P.brand, valign: 'middle' })
+  s += text('이렇게 끝난 예문은 몇 개일까요?', { x: x + 24, y: y + 95, size: 17, weight: 700, fill: P.inkSoft, anchor: 'start' })
+  for (const [i, [word, n, color]] of [['맑아요', sunny, P.ok], ['흐려요', cloudy, P.info]].entries()) {
+    const yy = y + 146 + i * 54
+    s += text(word, { x: x + 24, y: yy, size: 20, weight: 800, anchor: 'start', valign: 'middle' })
+    for (let j = 0; j < 10; j++) {
+      s += `<rect x="${x + 108 + j * 18}" y="${yy - 12}" width="15" height="24" rx="4" fill="${j < n ? color : P.line}"/>`
+    }
+    s += text(`${n}개`, { x: x + w - 18, y: yy, size: 18, weight: 800, anchor: 'end', valign: 'middle' })
+  }
+  s += text(prediction === '?' ? '수가 같아서 한쪽을 고를 수 없어요' : '더 많이 본 표현을 골랐어요', { x: x + w / 2, y: y + 260, size: 17, weight: 700, fill: P.inkSoft })
+  return svg({ w: W, h: H, title: `예문 10개 중 맑아요 ${sunny}개, 흐려요 ${cloudy}개. ${prediction === '?' ? '동점이에요.' : '예측한 문장. 오늘 하늘이 정말 ' + prediction}`, body: s })
 }
 
 ART['u8-ai-oops'] = () => {
@@ -974,9 +975,9 @@ ART['u8-ai-age'] = () => {
     g += textLines(wrapText(sub, 190, 16), { x: 416, y: yy + 74, size: 16, weight: 700, anchor: 'start', fill: P.inkSoft, lineHeight: 1.3 })
     return g
   }
-  s += sign(20, P.ok, '만 14세 미만', '가입하려면 보호자 동의가 필요해요', (cx, cy) => icon('users', { x: cx, y: cy, size: 38, color: P.okDark, sw: 2.2 }))
-  s += sign(166, UC, '만 18세 이상만', '이렇게 정한 AI 서비스도 있어요', (cx, cy) => aiBot({ x: cx, y: cy + 6, size: 46 }))
-  return svg({ w: W, h: H, title: '가입 화면에 보호자 동의 칸이 있어요. 우리나라에서 만 14세 미만은 가입할 때 보호자 동의가 필요하고, 만 18세 이상만 쓸 수 있는 AI 서비스도 있어요', body: s })
+  s += sign(20, P.ok, '동의 조건', '보호자 동의가 필요한지 확인해요', (cx, cy) => icon('users', { x: cx, y: cy, size: 38, color: P.okDark, sw: 2.2 }))
+  s += sign(166, UC, '이용 나이', '최소 이용 나이를 지켜요', (cx, cy) => aiBot({ x: cx, y: cy + 6, size: 46 }))
+  return svg({ w: W, h: H, title: '가입 화면에서 동의 조건과 최소 이용 나이를 보호자와 함께 확인해요.', body: s })
 }
 
 // ───────────────────────────── 6. 건강 ─────────────────────────────
@@ -1147,10 +1148,10 @@ ART['u8-boss'] = (o = {}) => {
   for (const [x, y, d] of orbit) s += `<circle cx="${x}" cy="${y + 3}" r="40" fill="${P.shadow}"/><circle cx="${x}" cy="${y}" r="40" fill="#fff" stroke="${P.line}" stroke-width="2"/>` + d(x, y)
   s += shieldShape({ x: 320, y: 214, size: 196, color: UC })
   s += mascot({ x: 320, y: 300, size: 112, mood: 'cheer' })
-  s += pill({ x: 320, y: 36, text: done ? '디지털 수호대 합격!' : '디지털 수호대 시험', size: 24, fill: done ? P.ok : UC, color: '#fff', lip: true })
+  s += pill({ x: 320, y: 36, text: done ? '안전 습관 정리' : '디지털 안전 미션', size: 24, fill: done ? P.ok : UC, color: '#fff', lip: true })
   s += sparkle({ x: 214, y: 120, size: 20, color: P.sun }) + sparkle({ x: 426, y: 132, size: 16, color: P.pink })
   if (done) for (const [x, y, z, c] of [[262, 88, 16, P.ok], [386, 84, 18, P.sun], [236, 196, 14, P.pink], [410, 214, 20, P.sun], [300, 120, 12, P.info]]) s += sparkle({ x, y, size: z, color: c })
-  return svg({ w: W, h: H, title: (done ? '디지털 수호대 합격! ' : '디지털 수호대 시험: ') + '방패 앞의 깜빡이 둘레에 열쇠(비밀번호), 낚싯바늘(피싱), 위치 핀(개인정보), 저작권 표시, AI 로봇, 눈(건강)이 모여 있어요', body: s })
+  return svg({ w: W, h: H, title: (done ? '안전 습관 정리 ' : '디지털 안전 미션: ') + '방패 앞의 깜빡이 둘레에 열쇠(비밀번호), 낚싯바늘(피싱), 위치 핀(개인정보), 저작권 표시, AI 로봇, 눈(건강)이 모여 있어요', body: s })
 }
 
 export default ART

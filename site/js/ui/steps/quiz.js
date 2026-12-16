@@ -4,14 +4,14 @@
 // 선택 필드 code: 보기를 코드 글꼴(고정폭)로 보일지. true = 모두, false = 하나도 안, 배열 = 보기마다
 //   (true/false, 또는 null이면 자동). 없으면 자동 판단: 보기 전체가 <code>…</code> 이거나,
 //   터미널 명령(ls, cd …)·경로(~/ / ./)·옵션(-a)으로 시작하는 보기만 코드로 봐요.
-import { h, fillName, flash, clear } from '../../core/dom.js'
+import { h, fillName, flash, clear, showFeedbackInView } from '../../core/dom.js'
+import { figure } from '../figure.js'
+import { icon } from '../icons.js'
 import { art } from '../../art/index.js'
 import { hashString } from '../../content/stickers.js'
 
-const KIND_LABEL = { choice: '골라 봐요', ox: 'O / X 퀴즈', order: '순서 맞히기', input: '직접 써 봐요' }
-const PRAISE = ['정답이에요! 🎉', '맞았어요! 멋져요!', '딩동댕! 정확해요.', '완벽해요! 👏', '최고예요!']
-const NEXT_TIP = ['좋아요! <b>다음</b>을 누르거나 <kbd>return</kbd> 키를 눌러요.', '멋져요! 다음으로 가 볼까요?', '척척이네요! 계속 가 봐요.']
-const RETRY = ['괜찮아요, 다시 해 봐요!', '아깝다! 한 번 더!', '틀려도 괜찮아요. 천천히 생각해 봐요.', '거의 다 왔어요!']
+const KIND_LABEL = { choice: '하나 고르기', ox: 'O / X', order: '순서 맞추기', input: '직접 입력' }
+const PRAISE = ['정답이에요!', '맞았어요!', '정확해요!']
 
 // 사이트 공통 한/영 안내 문구 (SPEC §2, docs/research/critic.md). 글자만 쓰는 곳(textContent)은 INPUT_SOURCE_TEXT.
 export const INPUT_SOURCE_TEXT = 'caps lock 키를 짧게 눌러 한/영을 바꿔요 (안 되면 control + 스페이스 바). 메뉴 막대의 A/한 표시로 확인해요.'
@@ -151,7 +151,7 @@ export default function renderQuizStep(step, ctx) {
   const name = ctx.nickname
   const kind = KIND_LABEL[step.kind] ? step.kind : 'choice'
   const qid = `q-${hashString(ctx.questionKey || String(Math.random()))}`
-  let attempts = 0
+  let attempts = ctx.retrying ? 1 : 0
   let solved = false
   const cleanups = []
 
@@ -159,11 +159,9 @@ export default function renderQuizStep(step, ctx) {
   const body = h('div', { class: 'quiz-body' })
   const svg = step.art ? art(step.art) : ''
 
-  // 그림 + 한 줄에 하나씩인 긴 보기(is-list): 넓은 카드에서는 그림을 왼쪽, 문제·보기를 오른쪽에 놓아요
-  // (steps.css @container quiz). 그림이 보기를 화면 아래로 밀어내지 않고, 그림도 덜 줄어들어요.
-  const artEl = svg ? h('div', { class: 'quiz-art', html: svg }) : null
-  //   아주 납작한 그림(코드 한두 줄처럼 가로:세로 2.2 넘게)은 위에 넓게 두는 편이 글자가 커서 그대로 둬요.
-  const sideArt = Boolean(svg) && kind === 'choice' && choiceLayout(step.choices ?? []) === 'is-list' && artAspect(svg) < 2.2
+  // 그림이 있는 긴 보기나 경로 만들기는 넓은 카드에서 그림을 왼쪽, 문제를 오른쪽에 놓아요.
+  const artEl = figure(svg, 'quiz-art')
+  const sideArt = Boolean(svg) && (step.joinPath || (kind === 'choice' && choiceLayout(step.choices ?? []) === 'is-list')) && artAspect(svg) < 2.2
   const main = [
     h('h2', { class: 'quiz-q', id: qid, html: fillName(step.question, name) }),
     step.body ? h('div', { class: 'prose quiz-extra', html: fillName(step.body, name) }) : null,
@@ -172,7 +170,7 @@ export default function renderQuizStep(step, ctx) {
   ]
   const el = h('section', { class: ['step-quiz', 'card', `kind-${kind}`, svg && 'has-art', sideArt && 'art-side'], 'aria-labelledby': qid },
     h('div', { class: 'quiz-kicker' },
-      h('span', { class: 'quiz-badge' }, ctx.mode === 'review' ? '🔁 복습 퀴즈' : '❓ 퀴즈'),
+      h('span', { class: 'quiz-badge' }, ctx.mode === 'review' ? '복습 퀴즈' : '확인 퀴즈'),
       h('span', { class: 'quiz-kind' }, KIND_LABEL[kind]),
       ctx.alreadyDone && ctx.mode !== 'review' ? h('span', { class: 'quiz-again' }, '이미 푼 문제예요. 다시 풀어도 좋아요.') : null,
     ),
@@ -182,19 +180,21 @@ export default function renderQuizStep(step, ctx) {
   function showFeedback(tone, title, html) {
     clear(feedback)
     const box = h('div', { class: `fb fb-${tone}` },
-      h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, tone === 'ok' ? '✅' : tone === 'bad' ? '🤔' : '💡'),
+      h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, tone === 'ok' ? icon('check', 24) : icon('light', 22)),
       h('div', { class: 'fb-text' }, title ? h('strong', {}, title) : null, html ? h('div', { html }) : null),
     )
     feedback.appendChild(box)
+    showFeedbackInView(box)
   }
 
   function wrong(target, extraHint) {
+    if (!attempts) ctx.missed?.()
     attempts += 1
     ctx.sound?.play('wrong')
     flash(target, 'anim-shake', 520)
     const hint = extraHint || (step.hint ? fillName(step.hint, name) : '')
-    showFeedback('bad', kind === 'order' ? '순서가 조금 달라요.' : '앗, 아니에요.', hint ? `💡 ${hint}` : '다시 한 번 생각해 봐요.')
-    ctx.say?.(pick(RETRY), 'oops')
+    showFeedback('bad', kind === 'order' ? '순서가 조금 달라요.' : '한 번 더 생각해 봐요.', hint || '앞에서 확인한 내용을 떠올려 보세요.')
+    ctx.say?.('', 'oops')
   }
 
   function right(target) {
@@ -203,9 +203,9 @@ export default function renderQuizStep(step, ctx) {
     el.classList.add('is-solved')
     ctx.sound?.play('correct')
     flash(target, 'anim-glow', 950)
-    const praise = attempts === 0 ? pick(PRAISE) : '해냈어요! 다시 생각해서 맞혔어요.'
+    const praise = attempts === 0 ? pick(PRAISE) : '다시 풀어서 맞혔어요!'
     showFeedback('ok', praise, step.explain ? fillName(step.explain, name) : '')
-    ctx.say?.(ctx.mode === 'review' ? '기억 상자가 한 칸 올라가요! 📦' : pick(NEXT_TIP), 'cheer')
+    ctx.say?.('', 'cheer')
     ctx.complete({ firstTry: attempts === 0 })
   }
 
@@ -254,7 +254,7 @@ export default function renderQuizStep(step, ctx) {
     const fn = (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || solved) return
       if (isTypingTarget(document.activeElement)) return
-      if (!el.isConnected) return
+      if (!el.isConnected || document.querySelector('dialog[open]')) return
       handler(e)
     }
     document.addEventListener('keydown', fn)
@@ -304,16 +304,21 @@ export default function renderQuizStep(step, ctx) {
   if (kind === 'order') {
     const choices = step.choices ?? []
     const answer = Array.isArray(step.answer) ? step.answer : []
-    const order = shuffledOrder(choices.length, hashString(ctx.questionKey || step.question), answer)
+    const seed = ctx.questionKey || step.question
+    const order = shuffledOrder(choices.length, hashString(ctx.mode === 'review' ? seed + '#' + ctx.reviewRound : seed), answer)
     const picked = []
     const codeFlags = orderCodeFlags(step)
 
-    const slots = h('ol', { class: 'order-slots', 'aria-label': '내가 고른 순서' })
+    const slots = step.joinPath
+      ? h('output', { class: 'path-preview', 'aria-label': '내가 만든 경로', 'aria-live': 'polite' })
+      : h('ol', { class: 'order-slots', 'aria-label': '내가 고른 순서' })
+    const count = h('span', { class: 'order-count' })
     const pool = h('div', { class: 'order-pool', role: 'group', 'aria-label': '고를 수 있는 것들' })
-    const undoBtn = h('button', { class: 'btn btn-sm', type: 'button' }, '← 하나 빼기')
+    const undoBtn = h('button', { class: 'btn btn-sm', type: 'button' })
     const resetBtn = h('button', { class: 'btn btn-sm btn-ghost', type: 'button' }, '처음부터')
     const checkBtn = h('button', { class: 'btn btn-primary', type: 'button' }, '확인하기')
 
+    let redoFrom = -1
     const poolButtons = new Map()
     for (const i of order) {
       const b = h('button', { class: ['order-item', codeFlags[i] && 'is-code'], type: 'button', html: fillName(choices[i], name) })
@@ -322,7 +327,10 @@ export default function renderQuizStep(step, ctx) {
         picked.push(i)
         ctx.sound?.play('click')
         renderOrder()
-        if (picked.length === choices.length) checkBtn.focus()
+        if (picked.length === choices.length) {
+          checkBtn.focus({ preventScroll: true })
+          showFeedbackInView(checkBtn)
+        }
       })
       poolButtons.set(i, b)
       pool.appendChild(b)
@@ -330,34 +338,45 @@ export default function renderQuizStep(step, ctx) {
 
     function renderOrder(wrongAt = -1) {
       clear(slots)
-      for (let s = 0; s < choices.length; s++) {
-        const i = picked[s]
-        slots.appendChild(h('li', { class: ['order-slot', i === undefined && 'is-empty', s === wrongAt && 'is-wrong', solved && 'is-right'] },
-          h('span', { class: 'slot-no', 'aria-hidden': 'true' }, String(s + 1)),
-          i === undefined
-            ? h('span', { class: 'slot-empty' }, `${s + 1}번째`)
-            : h('span', { class: ['slot-text', codeFlags[i] && 'is-code'], html: fillName(choices[i], name) }),
-        ))
+      redoFrom = wrongAt
+      count.textContent = `${picked.length} / ${choices.length}`
+      if (step.joinPath) {
+        slots.classList.toggle('is-empty', !picked.length)
+        slots.classList.toggle('is-right', solved)
+        if (!picked.length) slots.textContent = '조각을 눌러 경로를 이어 보세요.'
+        picked.forEach((i, s) => slots.appendChild(h('span', { class: s === wrongAt && 'is-wrong' }, choices[i])))
+      } else {
+        for (let s = 0; s < choices.length; s++) {
+          const i = picked[s]
+          slots.appendChild(h('li', { class: ['order-slot', i === undefined && 'is-empty', s === wrongAt && 'is-wrong', solved && 'is-right'] },
+            h('span', { class: 'slot-no', 'aria-hidden': 'true' }, String(s + 1)),
+            i === undefined
+              ? h('span', { class: 'slot-empty' }, s === picked.length ? '다음 선택이 여기에 와요' : '')
+              : h('span', { class: ['slot-text', codeFlags[i] && 'is-code'], html: fillName(choices[i], name) }),
+          ))
+        }
       }
       for (const [i, b] of poolButtons) {
         const used = picked.includes(i)
         b.disabled = used || solved
         b.classList.toggle('is-used', used)
       }
+      undoBtn.replaceChildren(icon('back', 16), wrongAt >= 0 ? '틀린 곳부터 다시' : '하나 빼기')
       undoBtn.disabled = solved || picked.length === 0
       resetBtn.disabled = solved || picked.length === 0
-      checkBtn.disabled = solved || picked.length !== choices.length
-      checkBtn.classList.toggle('is-ready', picked.length === choices.length && !solved)
+      checkBtn.disabled = solved || wrongAt >= 0 || picked.length !== choices.length
+      checkBtn.classList.toggle('is-ready', !checkBtn.disabled)
     }
 
-    undoBtn.addEventListener('click', () => {
-      picked.pop()
+    function rewind(length) {
+      picked.length = length
+      clear(feedback)
       renderOrder()
-    })
-    resetBtn.addEventListener('click', () => {
-      picked.length = 0
-      renderOrder()
-    })
+      pool.querySelector('button:enabled')?.focus({ preventScroll: true })
+      if (pool.getBoundingClientRect().top < 96) pool.scrollIntoView({ block: 'center' })
+    }
+    undoBtn.addEventListener('click', () => rewind(redoFrom >= 0 ? redoFrom : picked.length - 1))
+    resetBtn.addEventListener('click', () => rewind(0))
     checkBtn.addEventListener('click', () => {
       if (picked.length !== choices.length || solved) return
       const firstBad = picked.findIndex((v, k) => v !== answer[k])
@@ -366,6 +385,7 @@ export default function renderQuizStep(step, ctx) {
         renderOrder() // solved 상태로 초록색 칸을 그려요
       } else {
         renderOrder(firstBad)
+        undoBtn.focus({ preventScroll: true })
         const okCount = firstBad
         const where = okCount > 0 ? `앞에서부터 ${okCount}개는 맞았어요. ${firstBad + 1}번째를 다시 생각해 봐요.` : '첫 번째부터 다시 생각해 봐요.'
         wrong(slots, [where, step.hint ? fillName(step.hint, name) : ''].filter(Boolean).join(' '))
@@ -373,11 +393,9 @@ export default function renderQuizStep(step, ctx) {
     })
 
     renderOrder()
-    body.appendChild(h('div', { class: 'order' },
-      h('p', { class: 'order-label' }, '① 순서대로 눌러요'),
-      pool,
-      h('p', { class: 'order-label' }, '② 내가 고른 순서'),
-      slots,
+    body.appendChild(h('div', { class: ['order', step.joinPath && 'build-path'] },
+      h('div', { class: 'order-source' }, h('p', { class: 'order-label' }, '순서대로 눌러 보세요'), pool),
+      h('div', { class: 'order-result' }, h('p', { class: 'order-label' }, step.joinPath ? '내가 만든 경로' : '내가 고른 순서', count), slots),
       h('div', { class: 'order-tools' }, undoBtn, resetBtn, h('span', { class: 'spacer' }), checkBtn),
     ))
   }
@@ -417,7 +435,7 @@ export default function renderQuizStep(step, ctx) {
     }
     input.addEventListener('input', () => input.classList.remove('is-bad'))
     input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      if (!solved && e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
         e.preventDefault()
         check()
       }
@@ -433,7 +451,7 @@ export default function renderQuizStep(step, ctx) {
 
   return {
     el,
-    stageClass: sideArt ? 'is-quiz-art' : null,
+    stageClass: sideArt || (kind === 'order' && !step.joinPath) ? 'is-quiz-wide' : null,
     destroy() {
       cleanups.forEach((fn) => fn())
     },

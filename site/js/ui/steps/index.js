@@ -6,7 +6,7 @@
 //   complete는 여러 번 불러도 한 번만 처리돼요.
 //   ownsSay: true 이면 렌더러가 step.say를 직접 그려요(플레이어가 깜빡이 말풍선에 따로 띄우지 않아요).
 //   stageClass: 'is-story-art' 처럼 주면 플레이어가 무대(.stage)에 그 클래스를 붙여요 — 그림이 있는 카드가 넓은 화면에서
-//               무대를 넓힐 때 써요(app.css: is-story-art 1180px · is-real-art 1120px · is-quiz-art 1080px).
+//               무대를 넓힐 때 써요(app.css: is-story-art 1120px · is-real-art 1120px · is-quiz-wide 1080px).
 import story from './story.js'
 import quiz from './quiz.js'
 import real from './real.js'

@@ -11,9 +11,11 @@ import { findLesson, nextLesson } from '../content/index.js'
 import { awardSticker, surpriseStickerFor, stickerBadgeId } from '../content/stickers.js'
 import { renderers } from './steps/index.js'
 import { mascotSvg } from './mascot.js'
-import { unitStyle, josa, CLOSE_SVG } from './layout.js'
+import { icon } from './icons.js'
+import { pixel } from './pixels.js'
+import { unitStyle, josa } from './layout.js'
 
-const WIDE = new Set(['terminal', 'finder', 'code', 'keyboard'])
+const WIDE = new Set(['terminal', 'finder', 'code', 'keyboard', 'robot'])
 const TASK_TYPES = new Set(['terminal', 'finder', 'keyboard', 'code', 'robot'])
 const STAR_PATH = 'M32 4.5l8.3 17.4 19 2.4-13.9 13.2 3.5 18.9L32 47.2 15.1 56.4l3.5-18.9L4.7 24.3l19-2.4z'
 
@@ -103,8 +105,8 @@ export function renderLesson(container, env, route) {
   const found = findLesson(lessonId)
   if (!found) {
     return simpleCard(container, {
-      mood: 'oops', title: '레슨을 찾을 수 없어요', text: '주소가 바뀌었거나 없어진 레슨이에요. 지도에서 다시 골라 주세요.',
-      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '🗺️ 지도로'),
+      mood: 'oops', title: '레슨을 찾을 수 없어요', text: '주소가 바뀌었거나 없어진 레슨이에요. 학습 홈에서 다시 골라 주세요.',
+      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '학습 홈으로'),
     })
   }
   const { unit, lesson, unitIndex, lessonIndex } = found
@@ -116,13 +118,13 @@ export function renderLesson(container, env, route) {
       : prevUnit ? `먼저 유닛 ${prevUnit.no} ‘${prevUnit.title}’${josa(prevUnit.title, '을/를')} 끝내면 열려요.` : '앞 레슨을 먼저 끝내 주세요.'
     return simpleCard(container, {
       mood: 'sleep', title: '이 레슨은 아직 잠겨 있어요', text: why,
-      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '🗺️ 지도로'),
+      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '학습 홈으로'),
     })
   }
   if (!lesson.steps?.length) {
     return simpleCard(container, {
       mood: 'think', title: '아직 비어 있는 레슨이에요', text: '곧 채워질 거예요. 다른 레슨부터 해 볼까요?',
-      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '🗺️ 지도로'),
+      actions: h('a', { class: 'btn btn-primary', href: href('map') }, '학습 홈으로'),
     })
   }
 
@@ -151,32 +153,51 @@ export function renderLesson(container, env, route) {
   let ended = false
 
   // ---------- 틀 ----------
-  const closeBtn = h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': '레슨 닫고 지도로 가기', title: '지도로', html: CLOSE_SVG })
+  const closeBtn = h('button', { class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': '레슨 닫고 학습 홈으로 가기', title: '학습 홈으로' }, icon('back', 23))
   closeBtn.addEventListener('click', () => env.go('map'))
   const count = h('span', { class: 'pt-count' })
   const segs = Array.from({ length: total }, () => h('span', { class: 'seg' }))
   const segBar = h('div', { class: 'segments', role: 'progressbar', 'aria-label': '레슨 진행', 'aria-valuemin': '1', 'aria-valuemax': String(total) }, segs)
+  const soundBtn = h('button', {
+    class: 'btn btn-icon btn-ghost', type: 'button', 'aria-label': '효과음',
+    onclick: () => {
+      store.setSetting('sound', !store.settings.sound)
+      displaySound()
+      sound?.play('click')
+    },
+  })
+  function displaySound() {
+    const on = store.settings.sound
+    soundBtn.replaceChildren(icon(on ? 'sound' : 'mute', 21))
+    soundBtn.setAttribute('aria-pressed', String(on))
+    soundBtn.title = on ? '효과음 끄기' : '효과음 켜기'
+  }
+  displaySound()
+  const points = h('span', {}, `${xpStart} XP`)
+  const offXp = store.on('change', () => { points.textContent = `${store.level().xp} XP` })
   const top = h('header', { class: 'player-top' },
     h('div', { class: 'pt-inner' },
-      closeBtn,
+      closeBtn, pixel(unit.id, 45),
       h('div', { class: 'pt-title' },
-        h('div', { class: 'pt-kicker' }, `${unit.emoji || ''} 유닛 ${unit.no ?? unitIndex + 1} · ${unit.title}`),
+        h('div', { class: 'pt-kicker' }, `유닛 ${unit.no} · ${unit.title}`),
         h('h1', {}, lesson.title),
       ),
-      count,
-      segBar,
+      h('div', { class: 'pt-progress' }, segBar, count),
+      h('div', { class: 'pt-status' }, pixel('bolt', 20), points),
+      soundBtn,
     ),
   )
 
   const stageWrap = h('div', { class: 'stage-wrap' })
-  const coachMascot = h('div', { class: 'coach-mascot', html: mascotSvg({ mood: 'happy', size: 50 }) })
+  const coachMascot = h('div', { class: 'coach-mascot', html: mascotSvg({ mood: 'happy', size: 37 }) })
   const coachBubble = h('div', { class: 'coach-bubble', role: 'status', 'aria-live': 'polite' })
-  const prevBtn = h('button', { class: 'btn btn-prev', type: 'button', 'aria-label': '이전 스텝' }, h('span', { 'aria-hidden': 'true' }, '←'), h('span', { class: 'btn-label', 'aria-hidden': 'true' }, '이전'))
+  const prevBtn = h('button', { class: 'btn btn-prev', type: 'button', 'aria-label': '이전 단계' }, icon('back', 19), h('span', { class: 'btn-label', 'aria-hidden': 'true' }, '이전'))
   const nextBtn = h('button', { class: 'btn btn-primary btn-next', type: 'button' })
   const nextWrap = h('div', { class: 'next-wrap' }, nextBtn)
+  const moveHint = h('span', { class: 'move-hint' })
   const bottom = h('footer', { class: 'player-bottom' },
     h('div', { class: 'pb-inner' },
-      h('div', { class: 'coach' }, coachMascot, coachBubble),
+      h('div', { class: 'coach' }, coachMascot, coachBubble, moveHint),
       h('div', { class: 'pb-actions' }, prevBtn, nextWrap),
     ),
   )
@@ -186,12 +207,13 @@ export function renderLesson(container, env, route) {
   let coachMood = 'happy'
   function coachSay(text, mood = 'happy') {
     if (mood !== coachMood) {
-      coachMascot.innerHTML = mascotSvg({ mood, size: 50 })
+      coachMascot.innerHTML = mascotSvg({ mood, size: 37 })
       coachMood = mood
     }
+    coachMascot.hidden = Boolean(!text)
+    moveHint.hidden = Boolean(text)
     coachBubble.className = `coach-bubble tone-${mood}`
     coachBubble.innerHTML = text || ''
-    if (text) flash(coachBubble, 'anim-pop', 420)
   }
 
   function updateNav(justCompleted = false) {
@@ -199,16 +221,20 @@ export function renderLesson(container, env, route) {
     prevBtn.disabled = index === 0
     nextBtn.disabled = !done
     clear(nextBtn)
-    if (index === total - 1) nextBtn.append('레슨 끝내기 ', h('span', { 'aria-hidden': 'true' }, '🏁'))
-    else nextBtn.append('다음 ', h('span', { class: 'arrow arrow-r', 'aria-hidden': 'true' }, '→'))
-    nextBtn.title = done ? 'return 키를 눌러도 돼요' : '이 스텝을 끝내면 누를 수 있어요'
+    const last = index === total - 1
+    nextBtn.append(last ? '레슨 끝내기' : '다음', icon(last ? 'check' : 'arrow', 19))
+    nextBtn.title = done ? 'return 키를 눌러도 돼요' : '이 단계를 마치면 다음으로 갈 수 있어요'
+    moveHint.replaceChildren()
+    if (done && !WIDE.has(lesson.steps[index].type)) {
+      moveHint.append(h('kbd', {}, 'return'), last ? '키로 레슨 끝내기' : '키로 다음 단계로 이동')
+    }
     count.textContent = `${index + 1} / ${total}`
     segBar.setAttribute('aria-valuenow', String(index + 1))
     segBar.setAttribute('aria-valuetext', `${total}개 중 ${index + 1}번째`)
     segs.forEach((s, i) => {
       s.className = ['seg', completed.has(i) && 'is-done', i === index && 'is-current'].filter(Boolean).join(' ')
     })
-    if (justCompleted) flash(nextBtn, 'is-ready', 500)
+    if (justCompleted && lesson.steps[index].type !== 'story') flash(nextBtn, 'is-ready', 500)
   }
 
   function floatXp(n) {
@@ -224,6 +250,7 @@ export function renderLesson(container, env, route) {
     const myToken = ++token
     const stepIndex = index
     const step = lesson.steps[stepIndex]
+    const questionKey = `${lesson.id}#${stepIndex}`
     const stage = h('div', { class: ['stage', WIDE.has(step.type) && 'is-wide', dir < 0 && 'from-left'] })
     clear(stageWrap)
     stageWrap.classList.toggle('is-wide', WIDE.has(step.type))
@@ -232,8 +259,13 @@ export function renderLesson(container, env, route) {
 
     const ctx = {
       unit, lesson, index: stepIndex, total, store, nickname, username,
-      questionKey: `${lesson.id}#${stepIndex}`,
+      questionKey,
       alreadyDone: completed.has(stepIndex),
+      // 답을 틀린 채 자리를 떠나도 복습에 남기고, 돌아왔을 때 재시도로 계산한다.
+      retrying: step.type === 'quiz' && !completed.has(stepIndex) && store.state.answers[questionKey]?.firstTry === false,
+      missed: () => {
+        if (myToken === token && !ended && !completed.has(stepIndex)) store.recordAnswer(questionKey, false, false)
+      },
       mode: 'lesson',
       sound, speech,
       complete: (outcome = {}) => {
@@ -271,7 +303,7 @@ export function renderLesson(container, env, route) {
       stage.appendChild(h('div', { class: 'card soon-card empty-state' },
         h('div', { html: mascotSvg({ mood: 'oops', size: 96 }) }),
         h('h2', {}, '이 스텝을 보여 주지 못했어요'),
-        h('p', {}, '깜빡이가 고쳐 놓을게요. 다음으로 넘어가도 괜찮아요.'),
+        h('p', {}, '페이지를 새로 고치거나 다음 단계로 넘어가세요.'),
       ))
       completed.add(stepIndex)
     }
@@ -298,7 +330,7 @@ export function renderLesson(container, env, route) {
   function onKey(e) {
     if (e.key !== 'Enter' || e.repeat || e.isComposing || e.keyCode === 229) return
     if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || ended || e.defaultPrevented) return
-    if (isTypingOrControl(document.activeElement)) return
+    if (isTypingOrControl(document.activeElement) || document.querySelector('dialog[open]')) return
     if (nextBtn.disabled) return
     e.preventDefault()
     nextBtn.click()
@@ -315,7 +347,7 @@ export function renderLesson(container, env, route) {
 
     const quizIdx = lesson.steps.map((s, i) => (s.type === 'quiz' ? i : -1)).filter((i) => i >= 0)
     const answers = store.state.answers
-    const results = quizIdx.map((i) => (quizFirst.has(i) ? quizFirst.get(i) : answers[`${lesson.id}#${i}`]?.firstTry ?? true))
+    const results = quizIdx.map((i) => (quizFirst.has(i) ? quizFirst.get(i) : answers[`${lesson.id}#${i}`]?.firstTry ?? false))
     const stars = starsFor(results)
     const firstTime = store.completeLesson(lesson.id, { stars })
     store.setPosition(lesson.id, 0)
@@ -332,12 +364,10 @@ export function renderLesson(container, env, route) {
     if (firstTime) {
       const owned = (sid) => store.hasBadge(stickerBadgeId(sid))
       const doneCount = units.reduce((n, u) => n + u.lessons.filter((l) => store.isLessonDone(l.id)).length, 0)
-      const hour = new Date().getHours()
       const candidates = []
       if (doneCount === 1) candidates.push('first-step')
       if (results.length >= 2 && results.every(Boolean)) candidates.push('sharp-shooter')
-      if (hour >= 20 || hour < 5) candidates.push('night-explorer')
-      if (hour >= 5 && hour < 8) candidates.push('early-bird')
+      if (lesson.steps.some((s, i) => s.type === 'real' && completed.has(i))) candidates.push('take-action')
       const surprise = surpriseStickerFor(lesson.id, owned)
       if (surprise) candidates.push(surprise.id)
       for (const sid of candidates) {
@@ -348,34 +378,35 @@ export function renderLesson(container, env, route) {
       }
     }
 
-    const gained = Math.max(0, store.state.xp - xpStart)
+    const gained = Math.max(0, store.level().xp - xpStart)
     for (let i = 0; i < total; i++) completed.add(i)
     segs.forEach((s) => (s.className = 'seg is-done'))
     count.textContent = `${total} / ${total}`
     bottom.hidden = true
 
-    const nxt = nextLesson(lesson.id)
+    let nxt = nextLesson(lesson.id)
+    while (nxt && store.isLessonDone(nxt.lesson.id)) nxt = nextLesson(nxt.lesson.id)
     const canNext = nxt && store.isUnlocked(units, nxt.unitIndex, nxt.lessonIndex)
     const firstTries = results.filter(Boolean).length
 
     const actions = h('div', { class: 'end-actions' },
-      h('a', { class: ['btn', 'btn-big', !canNext && 'btn-primary'], href: href('map') }, '🗺️ 지도로'),
+      h('a', { class: ['btn', 'btn-big', !canNext && 'btn-primary'], href: href('map') }, '학습 홈으로'),
       canNext ? h('a', { class: 'btn btn-primary btn-big', href: href('lesson', nxt.lesson.id) }, '다음 레슨', h('span', { class: 'arrow arrow-r', 'aria-hidden': 'true' }, '→')) : null,
     )
 
     const card = h('section', { class: 'end', 'aria-labelledby': 'end-title' },
       h('div', { class: 'card end-card' },
-        h('div', { class: 'end-mascot', html: mascotSvg({ mood: 'cheer', size: 120 }) }),
-        h('h1', { id: 'end-title' }, '레슨 완료!'),
-        h('p', { class: 'lead' }, `‘${lesson.title}’${josa(lesson.title, '을/를')} 끝냈어요. 잘했어요, ${nickname}!`),
+        pixel(unit.id, 74),
+        h('h2', { id: 'end-title' }, '레슨 완료!'),
+        h('p', { class: 'lead' }, `‘${lesson.title}’ 레슨을 마쳤어요.`),
         h('div', { class: 'stars', role: 'img', 'aria-label': `별 3개 중 ${stars}개` }, [0, 1, 2].map((i) => starSvg(i < stars, i))),
         h('div', { class: 'end-stats' },
-          h('div', { class: 'stat is-xp' }, h('b', {}, `+${gained}`), h('span', {}, 'XP 받았어요')),
-          h('div', { class: 'stat' }, h('b', {}, quizIdx.length ? `${firstTries}/${quizIdx.length}` : '—'), h('span', {}, '퀴즈 한 번에')),
-          h('div', { class: 'stat' }, h('b', {}, `${total}`), h('span', {}, '스텝 완주')),
+          h('div', { class: 'stat is-xp' }, h('b', {}, `+${gained}`), h('span', {}, '획득 XP')),
+          h('div', { class: 'stat' }, h('b', {}, quizIdx.length ? `${firstTries}/${quizIdx.length}` : '—'), h('span', {}, '첫 시도 정답')),
+          h('div', { class: 'stat' }, h('b', {}, `${total}`), h('span', {}, '완료한 단계')),
         ),
         badge ? h('div', { class: 'reward reward--badge' },
-          h('div', { class: 'reward-medal', 'aria-hidden': 'true' }, badge.emoji || '🏅'),
+          pixel(unit.id, 48),
           h('div', {},
             h('div', { class: 'reward-kicker' }, `유닛 ${unit.no ?? unitIndex + 1} 완주! 새 배지`),
             h('h2', {}, badge.name),
@@ -385,11 +416,13 @@ export function renderLesson(container, env, route) {
         sticker ? h('div', { class: 'reward reward--sticker' },
           h('div', { class: 'reward-medal', 'aria-hidden': 'true' }, sticker.emoji),
           h('div', {},
-            h('div', { class: 'reward-kicker' }, '✨ 깜짝 스티커!'),
+            h('div', { class: 'reward-kicker' }, '새 스티커'),
             h('h2', {}, sticker.name),
             h('p', {}, `${sticker.how}. 배지 화면에서 모아 볼 수 있어요.`),
           ),
         ) : null,
+        unit.challenge && (badge || (store.isUnitDone(unit) && lessonIndex === unit.lessons.length - 1))
+          ? h('div', { class: 'challenge' }, h('strong', {}, icon('light', 18), '내 말로 설명해 보기'), h('p', {}, unit.challenge)) : null,
         actions,
       ),
     )
@@ -398,7 +431,7 @@ export function renderLesson(container, env, route) {
     stageWrap.appendChild(card)
     window.scrollTo(0, 0)
     sound?.play('complete')
-    celebrate({ count: badge ? 140 : 90 })
+    celebrate({ count: badge ? 80 : 36 })
     requestAnimationFrame(() => actions.querySelector('.btn-primary')?.focus({ preventScroll: true }))
   }
 
@@ -410,6 +443,7 @@ export function renderLesson(container, env, route) {
     current = null
     token += 1
     speech?.cancel()
+    offXp()
     document.removeEventListener('keydown', onKey)
     document.querySelectorAll('.confetti').forEach((c) => c.remove())
   }

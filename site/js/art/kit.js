@@ -29,16 +29,16 @@ import { mascotSvg } from '../ui/mascot.js'
  */
 export const PALETTE = Object.freeze({
   // 사이트 토큰 (base.css)
-  bg: '#FFF8EE', bgDeep: '#FBEFDC', surface: '#FFFFFF', surface2: '#FFF3E2',
-  ink: '#1F2330', inkSoft: '#5B6170', inkFaint: '#8C90A0', line: '#EFE3D0', lineStrong: '#E2D2B8',
-  brand: '#5B5BF7', brandDark: '#3F3FD0', brandSoft: '#ECECFF', brandLight: '#8E8EFF', brandInk: '#FFFFFF',
-  pink: '#FF6FA8', mint: '#3DD9B3',
-  ok: '#1FB57A', okDark: '#148A5C', okSoft: '#E2F7EE',
-  warn: '#FFB020', warnDark: '#C98400', warnSoft: '#FFF3D6',
-  bad: '#F0506E', badDark: '#C7304F', badSoft: '#FFE6EB',
-  info: '#2D9CDB', infoSoft: '#E2F2FB',
+  bg: '#F7F9FC', bgDeep: '#EDF1F8', surface: '#FFFFFF', surface2: '#F3F6FB',
+  ink: '#14213E', inkSoft: '#53637B', inkFaint: '#60708A', line: '#E0E6EF', lineStrong: '#CBD4E1',
+  brand: '#255FEA', brandDark: '#164DC9', brandSoft: '#EAF2FF', brandLight: '#85ADFF', brandInk: '#FFFFFF',
+  pink: '#DC5A92', mint: '#14B99E',
+  ok: '#109669', okDark: '#087551', okSoft: '#E4F8EF',
+  warn: '#F3AE25', warnDark: '#955200', warnSoft: '#FFF6DE',
+  bad: '#E04360', badDark: '#BD2948', badSoft: '#FFF0F3',
+  info: '#2277CF', infoSoft: '#E9F4FF',
   // 터미널 (SPEC §3)
-  termBg: '#1E1E2E', termBar: '#2C2C3E', termInk: '#E6E6F0', termUser: '#7FE0A8', termPath: '#8AB4FF',
+  termBg: '#141F33', termBar: '#28364D', termInk: '#E6E6F0', termUser: '#7FE0A8', termPath: '#8AB4FF',
   termErr: '#FF8FA3', termDim: '#9C9CB4', termHint: '#FFD58A',
   // 그림 전용
   // 폴더: 진짜 macOS(Big Sur 이후) Finder 폴더처럼 하늘색 (노란 폴더는 Windows 느낌이라 쓰지 않아요)
@@ -57,9 +57,9 @@ export const PALETTE = Object.freeze({
   shadow: 'rgba(31,35,48,0.12)', shadowSoft: 'rgba(31,35,48,0.08)',
 })
 
-/** 유닛 색 (CURRICULUM.md 표). UNIT_COLORS[3] → 경로 단원 초록 */
+/** 유닛 색 (content/units/ 의 color와 맞춰요). UNIT_COLORS[3] → 경로 단원 초록 */
 export const UNIT_COLORS = Object.freeze({
-  1: '#4C7BF4', 2: '#F5A623', 3: '#1FB57A', 4: '#7C5CFF', 5: '#2D9CDB', 6: '#E8508A', 7: '#00A99D', 8: '#FF7A45', 9: '#9B51E0',
+  1: '#336BFA', 2: '#E19415', 3: '#109B77', 4: '#6158E1', 5: '#8A52DB', 6: '#E26647', 7: '#188FB7', 8: '#148675', 9: '#A545AF',
 })
 
 /** 큰 곳 → 작은 곳(주소·경로 단계)에 쓰는 차례 색. 같은 순서 = 같은 색 */

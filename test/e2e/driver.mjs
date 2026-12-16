@@ -19,7 +19,7 @@ import { startServer } from '../../scripts/serve.mjs'
 
 export const STORAGE_KEY = 'learn-macbook.v1'
 /** 이 도우미가 풀 줄 아는 스텝 종류 */
-export const SOLVABLE = new Set(['story', 'quiz', 'sort', 'real', 'terminal', 'finder', 'keyboard', 'code'])
+export const SOLVABLE = new Set(['story', 'quiz', 'sort', 'real', 'terminal', 'finder', 'keyboard', 'code', 'robot'])
 
 /** 콘텐츠 HTML → 화면에 보이는 글자 (태그 빼고, 엔티티 풀고, 공백 정리) */
 export function textOf(html, nickname = '탐험가') {
@@ -147,7 +147,7 @@ export async function solveStep(page, step, { nickname = '탐험가' } = {}) {
       return
     }
     case 'real': {
-      const checks = page.locator('.checklist .check')
+      const checks = page.locator('.step-real .check')
       const n = await checks.count()
       for (let i = 0; i < n; i++) {
         const box = checks.nth(i).locator('input[type="checkbox"]')

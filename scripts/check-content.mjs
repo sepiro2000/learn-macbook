@@ -41,6 +41,7 @@ try {
 }
 
 const STEP_TYPES = new Set(['story', 'quiz', 'terminal', 'finder', 'keyboard', 'code', 'real', 'sort', 'robot'])
+const EXPERIMENTS = { weather: 'u8-ai-guess', pixels: 'u5-pixels' }
 const QUIZ_KINDS = new Set(['choice', 'ox', 'order', 'input'])
 const KEY_NAMES = new Set([
   'meta', 'shift', 'alt', 'ctrl', 'fn', 'capslock', 'space', 'tab', 'enter', 'escape', 'backspace', 'delete',
@@ -444,13 +445,13 @@ function runFinderStep(where, step) {
 // ui/steps/*.js · lesson-player.js 가 실제로 쓰는 키예요. 렌더러에 새 필드를 더하면 여기도 더해요.
 const COMMON_KEYS = ['type', 'title', 'body', 'say', 'mood'] // say·mood 는 lesson-player(또는 ownsSay 렌더러)가 보여 줘요
 const STEP_KEYS = {
-  story: ['art', 'tip'],
-  quiz: ['kind', 'question', 'choices', 'answer', 'explain', 'hint', 'art', 'placeholder', 'code'],
+  story: ['art', 'tip', 'experiment'],
+  quiz: ['kind', 'question', 'choices', 'answer', 'explain', 'hint', 'art', 'placeholder', 'code', 'fixedOrder', 'joinPath'],
   terminal: ['fs', 'cwd', 'view', 'viewRoot', 'showHidden', 'tasks'],
   finder: ['fs', 'cwd', 'tasks', 'tips', 'tipsFoot', 'tools'],
   keyboard: ['mode', 'tasks', 'words', 'initialText', 'reveal'],
   code: ['starter', 'tasks', 'fileName'],
-  real: ['art', 'steps', 'typeIt', 'copy', 'checklist', 'verify', 'pair', 'sideBySide', 'tip'],
+  real: ['art', 'steps', 'typeIt', 'typeItIn', 'checkAfter', 'copy', 'checklist', 'verify', 'pair', 'sideBySide', 'tip'],
   sort: ['buckets', 'items', 'explain'],
   robot: ['grid', 'blocks', 'solution', 'hint', 'explain', 'maxBlocks', 'program'],
 }
@@ -478,8 +479,10 @@ function checkKeys(where, step) {
 function checkQuiz(where, s) {
   if (!QUIZ_KINDS.has(s.kind)) return err(where, `quiz kind '${s.kind}'를 몰라요`)
   if (!isStr(s.question)) err(where, 'question이 없어요')
+  if (!isStr(s.hint)) warn(where, 'hint(다시 풀 때 참고할 단서)가 없어요')
   if (!isStr(s.explain)) err(where, 'explain(정답 풀이)이 없어요')
   checkHtml(where, s.question)
+  checkHtml(where, s.hint)
   checkHtml(where, s.explain)
   if (s.kind === 'choice') {
     if (!Array.isArray(s.choices) || s.choices.length < 2) return err(where, 'choices가 2개 이상 필요해요')
@@ -495,6 +498,8 @@ function checkQuiz(where, s) {
       err(where, `order의 answer는 0..${n - 1}의 순열이어야 해요: ${JSON.stringify(a)}`)
     } else if (a.every((v, i) => v === i)) {
       warn(where, 'order 문제의 보기가 이미 정답 순서대로예요 (섞어 주세요)')
+    } else if (s.joinPath && !/^\/(?:[^/<>]+\/)+[^/<>]+$/.test(a.map((i) => s.choices[i]).join(''))) {
+      err(where, '경로 조각을 이으면 파일의 절대 경로가 되어야 해요')
     }
   } else if (s.kind === 'input') {
     if (!Array.isArray(s.answer) || !s.answer.length || !s.answer.every(isStr)) err(where, 'input의 answer는 문자열 배열')
@@ -554,6 +559,7 @@ async function main() {
         if (typeof step.body === 'string' && step.body.replace(/<[^>]+>/g, '').length > 420) warn(sw, `본문이 길어요 (${step.body.replace(/<[^>]+>/g, '').length}자, 3문장 안팎 권장)`)
         switch (step.type) {
           case 'story':
+            if (step.experiment && (!Object.hasOwn(EXPERIMENTS, step.experiment) || EXPERIMENTS[step.experiment] !== step.art)) err(sw, '그림과 맞지 않는 활동이에요')
             if (!isStr(step.body) && !step.art) err(sw, 'body나 art가 필요해요')
             break
           case 'quiz':
@@ -607,6 +613,9 @@ async function main() {
             if (!Array.isArray(step.steps) || !step.steps.length) err(sw, 'steps가 없어요')
             if (!Array.isArray(step.checklist) || !step.checklist.length) err(sw, 'checklist가 없어요')
             ;(step.steps ?? []).forEach((s) => checkHtml(sw, s))
+            for (const [cmd, text] of Object.entries(step.checkAfter || {})) {
+              if (!step.typeIt?.includes(cmd) || !isStr(text)) err(sw, '확인 안내와 연결된 명령이 없어요')
+            }
             if (step.verify) {
               try {
                 const re = new RegExp(step.verify.pattern)

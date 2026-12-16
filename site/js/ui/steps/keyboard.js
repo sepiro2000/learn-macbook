@@ -47,7 +47,7 @@ function renderCombo(step, ctx) {
   // 힌트의 마지막 단계에 '정답 조합'이 나오도록 solution 을 keys 로 채워요 (원본은 그대로 둬요)
   const tasks = (step.tasks ?? []).map((t) => (t.solution === undefined && Array.isArray(t.keys) ? { ...t, solution: [comboLabel(t.keys)] } : t))
   const panel = createTaskPanel({ ...step, tasks }, ctx, {
-    kicker: '⌨️ 키보드 미션',
+    kicker: '키보드 미션',
     solutionView: (sol, task) => h('div', { class: 'kb-sol' }, capsRow(task.keys ?? [])),
     useLabel: '키 위치 보여 주기',
     onUseSolution: (sol, task) => {
@@ -81,7 +81,7 @@ function renderCombo(step, ctx) {
     const t = panel.current()
     clear(target)
     if (!t) {
-      target.append(h('span', { class: 'kb-target-done' }, '🎉 다 했어요!'))
+      target.append(h('span', { class: 'kb-target-done' }, '미션 완료!'))
       how.textContent = '키보드를 더 눌러 봐도 좋아요.'
       kb?.setMode('capture')
       return
@@ -95,10 +95,10 @@ function renderCombo(step, ctx) {
           h('kbd', { class: 'kb-cap is-mystery', 'aria-hidden': 'true' }, '?')),
       )
       how.textContent = capture
-        ? '진짜 키보드로 눌러요. 기억나는 키를 눌러 보세요! (모르면 💡 힌트)'
+        ? '진짜 키보드로 눌러요. 기억나는 키를 눌러 보세요! (힌트로 확인 가능)'
         : keys.length > 1
-          ? '화면 키보드를 눌러요. 조합 키를 먼저 누르고(켜져요), 그다음 글자 키! (모르면 💡 힌트)'
-          : '화면 키보드에서 기억나는 키를 눌러 보세요. (모르면 💡 힌트)'
+          ? '화면 키보드를 눌러요. 조합 키를 먼저 누르고(켜져요), 그다음 글자 키! (힌트로 확인 가능)'
+          : '화면 키보드에서 기억나는 키를 눌러 보세요. (힌트로 확인 가능)'
       kb?.setMode(capture ? 'capture' : 'click')
       kb?.highlight(null)
       return
@@ -151,7 +151,7 @@ function renderCombo(step, ctx) {
   function showResult(keys, ok, want) {
     clear(result)
     if (ok) {
-      result.append(h('span', { class: 'kb-res kb-res-ok' }, '✅ ', capsRow(keys), ' 맞아요!'))
+      result.append(h('span', { class: 'kb-res kb-res-ok' }, '✓ ', capsRow(keys), ' 맞아요!'))
     } else {
       const onlyMods = want?.filter((k) => MODS.includes(k)) ?? []
       const missing = onlyMods.filter((k) => !keys.includes(k))
@@ -184,7 +184,7 @@ function renderCombo(step, ctx) {
 
 function renderText(step, ctx) {
   const events = []
-  const panel = createTaskPanel(step, ctx, { kicker: '✂️ 단축키 미션' })
+  const panel = createTaskPanel(step, ctx, { kicker: '단축키 미션' })
   const ta = h('textarea', {
     class: 'kb-text',
     rows: '6',
@@ -277,7 +277,7 @@ function renderTyping(step, ctx) {
   // tasks:[{ text, goal? }] 또는 짧게 words:['ls','cd'] (scripts/check-content.mjs 도 둘 다 받아요)
   const source = Array.isArray(step.tasks) && step.tasks.length ? step.tasks : (step.words ?? []).map((w) => ({ text: String(w) }))
   const tasks = source.map((t) => ({ ...t, goal: t.goal ?? `<code>${String(t.text ?? '').replace(/[<>&]/g, '')}</code>${josa(String(t.text ?? ''), '을', '를')} 쳐 보세요` }))
-  const panel = createTaskPanel({ ...step, tasks }, ctx, { kicker: '🔤 영어 타자' })
+  const panel = createTaskPanel({ ...step, tasks }, ctx, { kicker: '영어 타자' })
   const word = h('div', { class: 'kb-word', 'aria-live': 'polite' })
   const input = h('input', { class: 'kb-type-input', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': '따라 치기' })
   const note = h('p', { class: 'kb-type-note', role: 'status' })
@@ -290,7 +290,7 @@ function renderTyping(step, ctx) {
     const t = tasks[panel.index()]
     clear(word)
     if (!t) {
-      word.append(h('span', { class: 'kb-word-done' }, '🎉 다 쳤어요!'))
+      word.append(h('span', { class: 'kb-word-done' }, '입력 완료!'))
       input.disabled = true
       return
     }

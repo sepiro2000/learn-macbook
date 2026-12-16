@@ -1,3 +1,4 @@
+import { icon } from '../icons.js'
 // robot — 격자 위 로봇에게 블록으로 길 알려 주기 (명세: widgets/robot.js 맨 위 주석)
 //
 //   왼쪽: 판(SVG) + 보는 쪽 안내 + ▶ 실행 / 처음 자리로
@@ -8,7 +9,7 @@
 //   움직임 줄이기 설정이면 부드럽게 움직이지 않고 한 칸씩 바로 옮겨요.
 //   자동 테스트: el.__lmTest.solve(step) → solution 을 넣고 애니메이션 없이 실행해요.
 
-import { h, clear, fillName, flash, prefersReducedMotion } from '../../core/dom.js'
+import { h, clear, fillName, flash, prefersReducedMotion, showFeedbackInView } from '../../core/dom.js'
 import { mascotSvg } from '../mascot.js'
 import {
   simulate, countBlocks, blockType, normalizeGrid, BLOCK_META, DIR_KO, DIR_ARROW, DIR_DEG, REPEAT_MIN, REPEAT_MAX, MAX_DEPTH,
@@ -16,7 +17,7 @@ import {
 import { boardBase, boardStars, boardSize, cellCenter, robotBody, robotShadow, BLOCK_GLYPHS, starShape } from '../../art/u9.js'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
-const PRAISE = ['깃발에 도착! 🎉', '해냈어요! 완벽한 프로그램이에요.', '딩동댕! 로봇이 길을 찾았어요.', '멋져요! 시킨 그대로 척척!']
+const PRAISE = ['깃발에 도착했어요!', '프로그램이 계획대로 실행됐어요.', '로봇이 목적지에 도착했어요!']
 const pick = (list) => list[Math.floor(Math.random() * list.length)]
 let uidSeq = 0
 
@@ -177,7 +178,7 @@ export default function renderRobotStep(step, ctx) {
 
   // ---------- 내 프로그램 ----------
   const listRoot = h('div', { class: 'rb-code', role: 'group', 'aria-label': '내 프로그램' })
-  const clearBtn = h('button', { class: 'btn btn-sm btn-ghost rb-clear', type: 'button' }, '🗑 모두 빼기')
+  const clearBtn = h('button', { class: 'btn btn-sm btn-ghost rb-clear', type: 'button' }, '모두 빼기')
   const restoreBtn = step.program?.length ? h('button', { class: 'btn btn-sm btn-ghost rb-restore', type: 'button' }, '↩ 처음 프로그램') : null
   clearBtn.addEventListener('click', () => {
     if (running || !nodes.length) return
@@ -223,10 +224,11 @@ export default function renderRobotStep(step, ctx) {
     hintBtn.classList.remove('is-pulse')
     ctx.sound?.play('click')
     renderHints()
+    showFeedbackInView(hintBox)
   })
   function renderHints() {
     clear(hintBtn)
-    hintBtn.append(h('span', { 'aria-hidden': 'true' }, '💡'))
+    hintBtn.append(icon('light', 18))
     if (hintLevel === 0) hintBtn.append(' 힌트 보기')
     else if (hintLevel < levels) hintBtn.append(` 힌트 더 보기 (${hintLevel}/${levels})`)
     else hintBtn.append(' 힌트를 다 봤어요')
@@ -263,9 +265,10 @@ export default function renderRobotStep(step, ctx) {
     clear(feedback)
     if (!html && !title) return
     feedback.appendChild(h('div', { class: `fb fb-${tone}` },
-      h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, tone === 'ok' ? '✅' : tone === 'bad' ? '🤔' : '💡'),
+      h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, icon(tone === 'ok' ? 'check' : 'light', 20)),
       h('div', { class: 'fb-text' }, title ? h('strong', {}, title) : null, html ? h('div', { html }) : null),
     ))
+    showFeedbackInView(feedback.firstChild)
   }
 
   // ---------- 편집 ----------
@@ -468,7 +471,7 @@ export default function renderRobotStep(step, ctx) {
       const empty = !list.length
       const slot = h('li', { class: ['rb-slot', on && 'is-target'] },
         lockable(h('button', { class: 'rb-slot-btn', type: 'button', 'aria-pressed': String(on), 'data-slot': listId },
-          on ? (listId === 'root' && empty ? '👆 블록 상자에서 블록을 눌러요. 여기에 들어가요' : '⤵ 다음 블록이 여기에 들어가요') : '+ 여기에 넣기'), false),
+          on ? (listId === 'root' && empty ? '블록 상자에서 쓸 블록을 골라요.' : '⤵ 다음 블록이 여기에 들어가요') : '+ 여기에 넣기'), false),
       )
       slot.firstChild.addEventListener('click', () => {
         if (running) return
@@ -576,7 +579,9 @@ export default function renderRobotStep(step, ctx) {
     if (cls === 'is-now' && typeof row.scrollIntoView === 'function') {
       const box = listRoot.getBoundingClientRect()
       const rr = row.getBoundingClientRect()
-      if (rr.top < box.top || rr.bottom > box.bottom) row.scrollIntoView({ block: 'nearest' })
+      // 편집기 안에서만 옮겨서 실행 중인 로봇이 화면 밖으로 사라지지 않게 해요.
+      if (rr.top < box.top) listRoot.scrollTop -= box.top - rr.top
+      else if (rr.bottom > box.bottom) listRoot.scrollTop += rr.bottom - box.bottom
     }
   }
 
@@ -720,10 +725,10 @@ export default function renderRobotStep(step, ctx) {
     let title = ''
     let msg = ''
     if (sim.reason === 'wall') {
-      title = '쿵! 벽에 부딪혔어요.'
+      title = '벽에 부딪혔어요.'
       msg = `${n ? `<b>${n}번 블록</b>(빨간 블록)에서 ` : ''}앞이 벽이었어요. 로봇이 그때 어느 쪽을 보고 있었는지 생각해 봐요.`
     } else if (sim.reason === 'edge') {
-      title = '앗! 판 밖으로 나갈 뻔했어요.'
+      title = '판의 끝에 닿았어요.'
       msg = `${n ? `<b>${n}번 블록</b>(빨간 블록)에서 ` : ''}더 갈 칸이 없었어요. 앞으로 가기 개수나 도는 방향을 살펴봐요.`
     } else if (sim.reason === 'stars') {
       title = '깃발에 왔지만 별이 남았어요.'
@@ -735,13 +740,13 @@ export default function renderRobotStep(step, ctx) {
       title = '아직 깃발에 못 갔어요.'
       msg = `로봇이 마지막 블록까지 했는데 깃발이 아니에요.${sim.starsTotal ? ` (별 ${sim.stars}/${sim.starsTotal})` : ''} 블록이 더 필요하거나 방향이 달라요.`
     }
-    if (fails >= 3 && hintLevel < levels) msg += ' 막히면 <b>💡 힌트</b>를 눌러 봐요.'
+    if (fails >= 3 && hintLevel < levels) msg += ' 막히면 <b>힌트</b>를 눌러 봐요.'
     setFeedback('bad', msg, title)
     if (fails === 3 && hintLevel < levels) {
       hintBtn.classList.remove('is-pulse')
       void hintBtn.offsetWidth
       hintBtn.classList.add('is-pulse')
-      ctx.say?.('막혔나요? 💡 <b>힌트</b>를 눌러 봐요.', 'think')
+      ctx.say?.('막혔나요? <b>힌트</b>를 눌러 봐요.', 'think')
     } else {
       ctx.say?.(sim.reason === 'wall' || sim.reason === 'edge' ? '괜찮아요! 어디서 부딪혔는지 보고 고쳐 봐요.' : '거의 다 왔어요. 한 번 더!', 'oops')
     }
@@ -757,7 +762,7 @@ export default function renderRobotStep(step, ctx) {
 
   // ---------- 조립 ----------
   const kicker = h('div', { class: 'quiz-kicker' },
-    h('span', { class: 'quiz-badge rb-badge' }, '🤖 로봇 미션'),
+    h('span', { class: 'quiz-badge rb-badge' }, '로봇 미션'),
     countEl,
     ctx.alreadyDone && ctx.mode !== 'review' ? h('span', { class: 'quiz-again' }, '이미 끝냈어요 · 또 해도 좋아요') : null,
   )
@@ -767,15 +772,22 @@ export default function renderRobotStep(step, ctx) {
   ) : null
 
   const el = h('section', { class: ['step-robot', 'card'], 'aria-labelledby': `${id}-t` },
-    kicker,
-    h('h2', { class: 'step-title', id: `${id}-t`, html: fillName(step.title || '로봇에게 길을 알려 줘요', name) }),
-    step.body ? h('div', { class: 'prose rb-body', html: fillName(step.body, name) }) : null,
-    sayEl,
+    h('div', { class: 'rb-brief' },
+      h('div', {},
+        h('div', { class: 'rb-heading' },
+          h('h2', { class: 'step-title', id: `${id}-t`, html: fillName(step.title || '로봇에게 길을 알려 줘요', name) }),
+          kicker,
+        ),
+        step.body ? h('div', { class: 'prose rb-body', html: fillName(step.body, name) }) : null,
+      ),
+      sayEl,
+    ),
     h('div', { class: 'rb-main' },
       h('div', { class: 'rb-stage' },
         boardWrap,
         h('div', { class: 'rb-status' }, statusDir, statusStars),
-        h('div', { class: 'rb-run-row' }, runBtn, homeBtn),
+        h('div', { class: 'rb-run-row' }, runBtn, homeBtn, hintBtn),
+        feedback,
       ),
       h('div', { class: 'rb-side' },
         h('div', { class: 'rb-box rb-box-palette' },
@@ -789,8 +801,6 @@ export default function renderRobotStep(step, ctx) {
         ),
       ),
     ),
-    feedback,
-    levels ? h('div', { class: 'rb-hint-row' }, hintBtn) : null,
     hintBox,
   )
 
@@ -824,6 +834,7 @@ export default function renderRobotStep(step, ctx) {
 
   return {
     el,
+    stageClass: 'is-robot',
     ownsSay: true,
     destroy() {
       runToken += 1

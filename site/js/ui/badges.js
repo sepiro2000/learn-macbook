@@ -1,81 +1,67 @@
-// 배지 (#/badges): 유닛 배지 · 깜짝 스티커 모음 · 레벨 사다리
-//   renderBadges(container, env)
+// 배지와 스티커, 레벨별 경험치 (#/badges).
 import { h } from '../core/dom.js'
 import { LEVELS } from '../core/store.js'
+import { unitStats } from '../content/index.js'
 import { STICKERS, stickerBadgeId } from '../content/stickers.js'
-import { unitStyle, josa } from './layout.js'
+import { unitStyle } from './layout.js'
+import { icon } from './icons.js'
+import { pixel } from './pixels.js'
 
-const TILTS = ['-3deg', '2deg', '-1deg', '3deg', '-2deg', '1.5deg']
-
-export function renderBadges(container, env) {
-  const { store, units } = env
+export function renderBadges(container, { store, units }) {
   const lv = store.level()
   const unitBadges = units.filter((u) => u.badge?.id)
-  const earnedUnits = unitBadges.filter((u) => store.hasBadge(u.badge.id)).length
-  const ownedStickers = STICKERS.filter((s) => store.hasBadge(stickerBadgeId(s.id)))
+  const earned = unitBadges.filter((u) => store.hasBadge(u.badge.id)).length
+  const owned = STICKERS.filter((s) => store.hasBadge(stickerBadgeId(s.id)))
+  const stickers = STICKERS.filter((s) => s.kind !== 'legacy' || owned.includes(s))
 
-  const page = h('section', { class: 'page badges-page', 'aria-labelledby': 'badges-title' },
-    h('div', { class: 'page-head' },
-      h('h1', { id: 'badges-title' }, '🏅 내 배지'),
-      h('p', { class: 'lead' }, '유닛을 끝내면 배지를 받아요. 가끔은 깜짝 스티커도 찾아와요.'),
+  const ladder = h('details', { class: 'card level-details' },
+    h('summary', {},
+      pixel('bolt', 42),
+      h('div', { class: 'lad-level' }, h('strong', {}, `Lv. ${lv.level}  ${lv.title}`), h('span', {}, `${lv.xp.toLocaleString('ko')} XP`)),
+      h('div', { class: 'lad-progress' },
+        h('progress', { max: '1', value: lv.progress, 'aria-label': '다음 레벨까지' }),
+        h('span', {}, lv.next ? `다음 레벨까지 ${lv.next - lv.xp} XP` : '최고 레벨에 도달했어요!'),
+      ),
+      h('span', { class: 'lad-more' }, '모든 레벨', icon('down', 17)),
     ),
-    h('div', { class: 'summary-row' },
-      h('div', { class: 'stat' }, h('b', {}, `${lv.emoji} Lv.${lv.level}`), h('span', {}, lv.title)),
-      h('div', { class: 'stat' }, h('b', {}, `${lv.xp}`), h('span', {}, '모은 XP')),
-      h('div', { class: 'stat' }, h('b', {}, `${earnedUnits}/${unitBadges.length}`), h('span', {}, '유닛 배지')),
-      h('div', { class: 'stat' }, h('b', {}, `${ownedStickers.length}/${STICKERS.length}`), h('span', {}, '깜짝 스티커')),
-    ),
+    h('ol', { class: 'ladder' }, LEVELS.map((level, i) =>
+      h('li', { 'aria-current': i + 1 === lv.level ? 'step' : null },
+        h('span', {}, `Lv. ${i + 1}  ${level.title}`),
+        h('span', {}, level.xp === 0 ? '시작' : `${level.xp.toLocaleString('ko')} XP`),
+      ))),
   )
 
-  // 유닛 배지
-  page.appendChild(h('h2', { class: 'section-title' }, '🎖️ 유닛 배지', h('span', { class: 'count' }, `${earnedUnits}개 받았어요`)))
-  page.appendChild(h('div', { class: 'badge-grid' }, unitBadges.map((u) => {
-    const got = store.hasBadge(u.badge.id)
-    const done = u.lessons.filter((l) => store.isLessonDone(l.id)).length
-    return h('article', { class: ['card', 'badge-card', !got && 'is-locked'], style: unitStyle(u) },
-      h('div', { class: 'badge-medal', 'aria-hidden': 'true' }, h('span', {}, u.badge.emoji || '🏅')),
-      h('h3', {}, got ? u.badge.name : `${u.badge.name}`),
-      got
-        ? h('p', {}, u.badge.desc || `‘${u.title}’ 완주!`)
-        : h('p', {}, `유닛 ${u.no} ‘${u.title}’${josa(u.title, '을/를')} 모두 끝내면 받아요.`),
-      got
-        ? h('span', { class: 'tag tag-time' }, '🎉 받았어요')
-        : h('span', { class: 'tag' }, `레슨 ${done}/${u.lessons.length}`),
-    )
-  })))
-
-  // 스티커
-  page.appendChild(h('h2', { class: 'section-title' }, '✨ 깜짝 스티커', h('span', { class: 'count' }, `${ownedStickers.length} / ${STICKERS.length}`)))
-  page.appendChild(h('p', { class: 'soft', style: 'margin:-6px 0 14px' }, '스티커는 예고 없이 찾아와요. 어떤 스티커가 숨어 있을까요?'))
-  page.appendChild(h('div', { class: 'sticker-grid' }, STICKERS.map((s, i) => {
-    const got = store.hasBadge(stickerBadgeId(s.id))
-    return got
-      ? h('div', { class: 'sticker is-owned', style: `--tilt:${TILTS[i % TILTS.length]}`, title: s.how },
+  container.appendChild(h('section', { class: 'page badges-page', 'aria-labelledby': 'badges-title' },
+    h('div', { class: 'page-head' },
+      h('h1', { id: 'badges-title' }, '내 배지'),
+      h('p', { class: 'lead' }, '유닛의 모든 레슨을 마치면 배지를 받아요. 실습과 복습으로 스티커도 모아 보세요.'),
+    ),
+    ladder,
+    h('h2', { class: 'section-title' }, '유닛 배지', h('span', { class: 'count' }, `${earned} / ${unitBadges.length}`)),
+    h('div', { class: 'badge-grid' }, unitBadges.map((u) => {
+      const got = store.hasBadge(u.badge.id)
+      const { done, total } = unitStats(u, store)
+      return h('article', { class: ['card', 'badge-card', got && 'is-earned'], style: unitStyle(u) },
+        h('div', { class: 'badge-medal' }, pixel(u.id, 60),
+          h('span', { class: 'badge-status' }, icon(got ? 'check' : 'lock', 14))),
+        h('div', { class: 'badge-info' },
+          h('p', { class: 'unit-label' }, `UNIT ${String(u.no).padStart(2, '0')}`),
+          h('h3', {}, u.badge.name),
+          h('p', { class: 'badge-summary' }, got ? u.badge.desc + '.' : `${u.title} · ${done}/${total} 레슨`),
+          got ? h('span', { class: 'sr-only' }, '획득 완료')
+            : h('progress', { max: total, value: done, 'aria-label': `${u.title} 진도` }),
+        ),
+      )
+    })),
+    h('h2', { class: 'section-title' }, '깜짝 스티커', h('span', { class: 'count' }, `${owned.length} / ${stickers.length}`)),
+    h('div', { class: 'sticker-grid' },
+      owned.map((s) => h('div', { class: 'sticker is-owned' },
         h('span', { class: 'sticker-emoji', 'aria-hidden': 'true' }, s.emoji),
-        h('span', { class: 'sticker-name' }, s.name),
+        h('strong', {}, s.name),
         h('span', { class: 'sticker-how' }, s.how),
-      )
-      : h('div', { class: 'sticker is-secret', 'aria-label': '아직 찾지 못한 스티커' },
-        h('span', { class: 'sticker-emoji', 'aria-hidden': 'true' }, '?'),
-        h('span', { class: 'sticker-name', 'aria-hidden': 'true' }, '아직 비밀'),
-      )
-  })))
-
-  // 레벨 사다리
-  page.appendChild(h('h2', { class: 'section-title' }, '🪜 레벨 사다리'))
-  page.appendChild(h('ol', { class: 'ladder' }, LEVELS.map((L, i) => {
-    const n = i + 1
-    const state = n < lv.level ? 'is-passed' : n === lv.level ? 'is-now' : 'is-future'
-    return h('li', { class: state, 'aria-current': n === lv.level ? 'step' : null },
-      h('span', { class: 'lad-emoji', 'aria-hidden': 'true' }, L.emoji),
-      h('span', {},
-        h('span', { class: 'lad-name' }, `Lv.${n} ${L.title}`),
-        h('span', { class: 'lad-xp', style: 'display:block' }, L.xp === 0 ? '시작!' : `${L.xp} XP부터`),
-      ),
-      n === lv.level ? h('span', { class: 'now-tag' }, '지금 여기!') : n < lv.level ? h('span', { 'aria-label': '지나왔어요' }, '✅') : null,
-    )
-  })))
-
-  container.appendChild(page)
-  return null
+      )),
+      stickers.filter((s) => !owned.includes(s)).map(() =>
+        h('div', { class: 'sticker is-secret', 'aria-hidden': 'true' }, '?')),
+    ),
+  ))
 }

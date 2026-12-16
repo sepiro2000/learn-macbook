@@ -1,3 +1,4 @@
+import { icon } from '../icons.js'
 // sort — 분류 게임 (SPEC §7.8): 끌어다 놓기(포인터) 또는 '파일 누르기 → 바구니 누르기'.
 // 맞으면 바구니에 쏙(pop), 틀리면 흔들리며 제자리로. 모두 맞히면 explain을 보여 주고 complete.
 import { h, fillName, flash, clear } from '../../core/dom.js'
@@ -66,7 +67,7 @@ export default function renderSortStep(step, ctx) {
     btn.addEventListener('click', () => {
       if (done) return
       if (!selected) {
-        feedback.textContent = '먼저 위에서 넣을 것을 하나 골라요.'
+        feedback.textContent = '위에서 카드를 하나 골라 주세요.'
         flash(pool, 'anim-pop', 400)
         return
       }
@@ -87,7 +88,7 @@ export default function renderSortStep(step, ctx) {
     selected = { item, btn }
     btn.setAttribute('aria-pressed', 'true')
     el.classList.add('is-armed')
-    feedback.textContent = `‘${item.label}’${josa(item.label, '을/를')} 골랐어요. 이제 넣을 바구니를 눌러요.`
+    feedback.textContent = `‘${item.label}’${josa(item.label, '을/를')} 골랐어요. 이제 알맞은 곳을 눌러요.`
   }
 
   function clearSelection() {
@@ -111,16 +112,16 @@ export default function renderSortStep(step, ctx) {
       flash(target.btn, 'anim-pop', 420)
       ctx.sound?.play('pop')
       placed += 1
-      feedback.textContent = `좋아요! ‘${item.label}’${josa(item.label, '은/는')} ${target.b.label}에 쏙.`
+      feedback.textContent = `‘${item.label}’${josa(item.label, '을/를')} ‘${target.b.label}’에 넣었어요.`
       if (placed === total) finish()
       else focusNextItem()
     } else {
       flash(btn, 'anim-shake', 520)
       flash(target.btn, 'anim-shake', 520)
       ctx.sound?.play('wrong')
-      const hint = item.hint ? ` 💡 ${item.hint}` : ''
-      feedback.textContent = `음, ‘${item.label}’${josa(item.label, '은/는')} ${target.b.label}에 안 어울려요. 다시 생각해 봐요!${hint}`
-      ctx.say?.('괜찮아요, 다른 바구니를 골라 봐요!', 'oops')
+      const hint = item.hint ? ` 힌트 · ${item.hint}` : ''
+      feedback.textContent = `‘${item.label}’${josa(item.label, '은/는')} ${target.b.label}에 들어가지 않아요.${hint}`
+      ctx.say?.('다른 곳에 넣어 보세요.', 'oops')
       btn.focus({ preventScroll: true })
     }
   }
@@ -133,15 +134,15 @@ export default function renderSortStep(step, ctx) {
   function finish() {
     done = true
     el.classList.add('is-done')
-    feedback.textContent = '🎉 모두 정리했어요!'
+    feedback.textContent = '모두 알맞게 분류했어요!'
     if (step.explain) {
       explain.hidden = false
       clear(explain)
-      explain.appendChild(h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, '💡'))
+      explain.appendChild(h('span', { class: 'fb-ico', 'aria-hidden': 'true' }, icon('light', 21)))
       explain.appendChild(h('div', { html: fillName(step.explain, name) }))
     }
     ctx.sound?.play('correct')
-    ctx.say?.('다 정리했어요! 깔끔해요. ✨', 'cheer')
+    ctx.say?.('분류를 마쳤어요.', 'cheer')
     ctx.complete({})
   }
 
@@ -220,11 +221,11 @@ export default function renderSortStep(step, ctx) {
   }
 
   const el = h('section', { class: 'step-sort card', 'aria-labelledby': `${id}-t` },
-    h('div', { class: 'quiz-kicker' }, h('span', { class: 'quiz-badge sort-badge' }, '🧺 분류 게임'), h('span', { class: 'quiz-kind' }, `${total}개를 알맞은 곳에`)),
+    h('div', { class: 'quiz-kicker' }, h('span', { class: 'quiz-badge sort-badge' }, icon('grid', 16), '분류하기'), h('span', { class: 'quiz-kind' }, `${total}개를 알맞은 곳에`)),
     h('h2', { class: 'step-title', id: `${id}-t`, html: fillName(step.title || '알맞은 곳에 넣어요', name) }),
     step.body ? h('div', { class: 'prose', html: fillName(step.body, name) }) : null,
     pool,
-    h('p', { class: 'sort-help' }, '👆 끌어서 넣거나, 하나를 누른 다음 바구니를 눌러요.'),
+    h('p', { class: 'sort-help' }, '카드를 끌어서 넣거나, 카드와 넣을 곳을 차례로 눌러요.'),
     bucketRow,
     feedback,
     explain,

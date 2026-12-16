@@ -6,7 +6,7 @@
 //   u6-redirect       > 덮어쓰기 vs >> 이어 쓰기
 //   u6-cp-mv          cp 복사 · mv 옮기기 · mv 이름 바꾸기
 //   u6-rm-vs-trash    Finder 휴지통(되돌려 놓기 가능) vs rm(휴지통 없이 바로 사라짐)
-//   u6-rm-habit       지우기 전 세 가지 약속: ls로 보기 → 이름 두 번 확인 → 연습 폴더에서만 → rm
+//   u6-rm-habit       지우기 전 세 가지 약속: ls로 보기 → 이름과 내용 확인 → 이 사이트에서만 → rm
 //   u6-same-world     터미널 ls ↔ Finder 창: 같은 폴더 (open .)
 //   u6-drag-path      Finder 파일을 터미널로 끌어 놓으면 경로가 입력돼요
 //   u6-hidden         ls vs ls -a (., .., 점으로 시작하는 숨은 파일)
@@ -415,8 +415,8 @@ ART['u6-rm-habit'] = () => {
   let s = ''
   const steps = [
     { n: 1, title: 'ls로 보기', draw: (x, y) => codeChip('ls', x - 8, y, { size: 20 }) + icon('eye', { x: x + 40, y: y - 26, size: 26, color: P.info, sw: 2.6 }) },
-    { n: 2, title: '이름 두 번 확인', draw: (x, y) => pill({ x, y: y - 14, text: '낙서.txt', size: 16, fill: P.bg, color: P.ink, stroke: P.lineStrong, sw: 1.5 }) + mark(true, x - 20, y + 24, 12) + mark(true, x + 20, y + 24, 12) },
-    { n: 3, title: '연습 폴더에서만', draw: (x, y) => folderIcon({ x, y: y - 10, size: 58, label: 'practice', labelSize: 14 }) },
+    { n: 2, title: '이름과 내용 확인', draw: (x, y) => pill({ x, y: y - 14, text: '낙서.txt', size: 16, fill: P.bg, color: P.ink, stroke: P.lineStrong, sw: 1.5 }) + mark(true, x - 20, y + 24, 12) + mark(true, x + 20, y + 24, 12) },
+    { n: 3, title: '이 사이트에서만', draw: (x, y) => folderIcon({ x, y: y - 10, size: 58, label: 'practice', labelSize: 14 }) },
   ]
   const cw = 136
   const gap = 22
@@ -438,8 +438,8 @@ ART['u6-rm-habit'] = () => {
   s += text('지우기', { x: rx + rw / 2, y: 192, size: 15, weight: 800 })
   // 아래 한마디
   s += mascot({ x: 60, y: 318, size: 62, mood: 'think' })
-  s += speechBubble({ x: 108, y: 244, w: 516, text: '확인하고 지우면 실수가 확 줄어요!', tail: 'left', tailAt: 0.55, size: 18 })
-  return svg({ w: 640, h: 324, title: '지우기 전 세 가지 약속: 1 ls로 보기, 2 이름 두 번 확인, 3 연습 폴더에서만. 그다음에 rm으로 지워요', body: s })
+  s += speechBubble({ x: 108, y: 244, w: 516, text: '확신할 수 없으면 그대로 남겨 두세요.', tail: 'left', tailAt: 0.55, size: 18 })
+  return svg({ w: 640, h: 324, title: '지우기 전 세 가지 약속: 1 ls로 보기, 2 이름과 내용 확인, 3 이 사이트에서만. 그다음에 rm으로 지워요', body: s })
 }
 
 // ───────────────────────────── u6-same-world ─────────────────────────────

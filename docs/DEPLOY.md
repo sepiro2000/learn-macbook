@@ -18,11 +18,11 @@ Route 53 ── A/AAAA 별칭 ──▶ CloudFront
 
 ## 0. 준비물
 
-- Terraform 1.6 이상 (`terraform -version`)
+- Terraform 1.6 이상 (`terraform -version`), AWS CLI v2 (`aws --version`), Node.js 20 이상
 - 배포할 AWS 계정의 관리자급 자격 증명. S3 버킷, CloudFront, ACM 인증서, Route 53 레코드를 만들어요.
   - 노트북처럼 다른 컴퓨터에서 실행하는 게 가장 안전해요. 공용 서버에서 한다면 임시 자격 증명(`aws sso login` 등)을 쓰고, 끝나면 바로 로그아웃하세요.
   - `aws sts get-caller-identity`로 계정을 먼저 확인하세요.
-- 저장소 전체가 있는 곳에서 실행해야 해요. Terraform이 `../site`와 `../config`를 읽어요.
+- 저장소 전체가 있는 곳에서 실행해야 해요. Terraform은 `config/`를, 업로드 스크립트는 `site/`를 읽어요.
 
 ## 1. 도메인의 호스팅 영역 정하기
 
@@ -66,15 +66,22 @@ route53_zone_id = "Z0123456789ABCDEFGHIJ"    # 1단계 영역 ID (/hostedzone/ �
 
 ## 4. 배포
 
+Terraform은 인프라만 만들고, 사이트 파일은 `npm run deploy`가 따로 올려요.
+
 ```bash
 cd infra
 terraform init
-terraform plan      # 만들어질 것: S3 버킷(+정책·암호화·공개 차단), site/ 파일들, OAC, 보안 헤더 정책 2개,
+terraform plan      # 만들어질 것: S3 버킷(+정책·암호화·공개 차단), OAC, 보안 헤더 정책 2개,
                     # CloudFront 배포, Route 53 A/AAAA, (인증서를 비워 뒀다면) ACM 인증서 + 검증 레코드
 terraform apply
+
+cd ..
+npm run deploy -- --dryrun   # 올라갈 파일 미리 보기
+npm run deploy               # site/ 를 S3 버킷에 올리기 (dev/와 점 파일 제외)
 ```
 
 처음에는 CloudFront 배포 생성과 인증서 검증 때문에 5~15분 걸려요. 끝나면 `url` 출력이 사이트 주소예요.
+`npm run deploy`를 하기 전에는 버킷이 비어 있어서 사이트가 열리지 않아요.
 
 ```bash
 curl -sI https://learn.example.com | head -5            # HTTP/2 200
@@ -85,10 +92,16 @@ curl -sI https://learn.example.com/nope | head -1       # 404 (친절한 404 페
 
 ```bash
 npm test && npm run check      # 터미널 엔진·콘텐츠 검사 (선택: npm run test:e2e)
-cd infra && terraform apply    # 바뀐 파일만 다시 올라가요
+npm run deploy                 # 바뀐 파일만 다시 올라가요
 ```
 
-`site/`에서 지운 파일은 S3에서도 지워지고, 새 파일은 새로 올라가요.
+`site/`에서 지운 파일은 S3에서도 지워지고, 새 파일은 새로 올라가요. `infra/`나 `config/`를 고쳤을 때만 `terraform apply`를 다시 해요.
+
+버킷 이름은 `infra/`의 Terraform 상태에서 읽어요. 상태 파일이 없는 컴퓨터에서는 직접 넣어 주세요.
+
+```bash
+SITE_BUCKET=<버킷 이름> npm run deploy    # 이름은 terraform output bucket 으로 확인
+```
 
 ## 6. 비용
 

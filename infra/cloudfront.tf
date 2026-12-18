@@ -118,10 +118,6 @@ resource "aws_cloudfront_distribution" "site" {
   }
 
   lifecycle {
-    precondition {
-      condition     = contains(keys(local.site_objects), "index.html") && contains(keys(local.site_objects), "404.html")
-      error_message = "site/index.html 또는 site/404.html이 없어요. 저장소 전체가 있는 곳에서 terraform을 실행하세요."
-    }
     # CloudFront는 같은 계정의 인증서만 써요. 실수로 부모 도메인 계정의 인증서를 넣으면 여기서 멈춰요.
     precondition {
       condition     = var.acm_certificate_arn == "" || split(":", var.acm_certificate_arn)[4] == local.account_id

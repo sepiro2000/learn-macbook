@@ -82,6 +82,7 @@ scripts/
   check-content.mjs        콘텐츠 스키마 검사 (node)
   serve.mjs                로컬 개발 서버 (node, 의존성 없음)
   shot.mjs                 개발용 스크린샷 도구 (헤드리스 크롬, 콘솔 오류·CSP 위반도 출력)
+  deploy.mjs               site/ 를 S3에 올리기 (aws s3 sync)
 infra/                     Terraform (S3 + CloudFront + ACM + Route53)
 test/
   unit/*.test.mjs          node --test (터미널 엔진, store 로직, 콘텐츠 검사)
@@ -530,5 +531,5 @@ cp(-r) mv open(. 폴더 파일 -a) say clear history whoami date cal man help(�
 
 `infra/` Terraform: 비공개 S3 버킷 + CloudFront(OAC, HTTPS 리디렉트, 보안 헤더 정책, gzip/brotli) +
 Route53 A/AAAA 별칭. 호스팅 영역은 변수로 받고, ACM 인증서(us-east-1)는 변수로 받거나 비워 두면 Terraform이 만든다.
-`site/` 파일(개발용 `site/dev/`와 점 파일 제외)도 Terraform이 `Cache-Control: no-cache`로 올리므로 따로 배포 스크립트나
-캐시 무효화가 없다(`cd infra && terraform apply`). 자세한 절차는 docs/DEPLOY.md.
+Terraform은 인프라만 만든다. `site/` 파일(개발용 `site/dev/`와 점 파일 제외)은 `npm run deploy`(scripts/deploy.mjs, `aws s3 sync`)가
+`Cache-Control: no-cache`로 올리므로 캐시 무효화가 없다. 자세한 절차는 docs/DEPLOY.md.

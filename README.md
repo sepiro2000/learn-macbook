@@ -69,19 +69,20 @@ site/                 배포되는 정적 사이트 (index.html, 404.html, asset
   dev/                그림 갤러리(개발용, 배포하지 않음)
 config/               보안 헤더 (로컬 서버와 CloudFront가 같이 씀)
 infra/                AWS 배포 (Terraform: S3 + CloudFront + ACM + Route 53)
-scripts/              개발 서버, 콘텐츠 검사, 스크린샷 도구
+scripts/              개발 서버, 콘텐츠 검사, 스크린샷 도구, 배포(S3 업로드)
 docs/                 설계(SPEC), 커리큘럼, 그림 가이드, 배포 안내, 조사 자료
 test/                 단위 테스트, 브라우저 E2E 테스트
 ```
 
 ## 배포
 
-S3(비공개) + CloudFront + ACM 인증서 + Route 53을 Terraform으로 만들어요. 도메인 같은 값은 `infra/terraform.tfvars`(git에 올리지 않음)에 넣어요. 자세한 방법은 [docs/DEPLOY.md](docs/DEPLOY.md)를 보세요.
+S3(비공개) + CloudFront + ACM 인증서 + Route 53을 Terraform으로 만들고, `site/` 파일은 `npm run deploy`(`aws s3 sync`)로 올려요. 도메인 같은 값은 `infra/terraform.tfvars`(git에 올리지 않음)에 넣어요. 자세한 방법은 [docs/DEPLOY.md](docs/DEPLOY.md)를 보세요.
 
 ```sh
 cd infra
 cp terraform.tfvars.example terraform.tfvars   # domain_name, route53_zone_id 채우기
-terraform init && terraform apply
+terraform init && terraform apply             # 인프라 만들기 (처음 한 번, 인프라가 바뀔 때)
+cd .. && npm run deploy                       # site/ 올리기 (내용을 고칠 때마다)
 ```
 
 ## 기여하기

@@ -480,10 +480,10 @@
 .sort-pool {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   min-height: 72px;
   margin-top: 16px;
-  padding: 14px;
+  padding: 12px;
   border-radius: 14px;
   background: var(--surface-2);
   border: 1px dashed var(--line-strong);
@@ -492,25 +492,25 @@
 .sort-item {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px 8px 10px;
-  min-height: 52px;
+  gap: 6px;
+  padding: 8px 10px;
+  min-height: 48px;
   border-radius: 14px;
   background: var(--surface);
   border: 1px solid var(--line-strong);
   box-shadow: var(--shadow-sm);
   font-weight: 700;
-  font-size: 1.02rem;
+  font-size: 1rem;
   cursor: grab;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 0.12s var(--ease-out), box-shadow 0.12s, border-color 0.15s, opacity 0.2s;
+  transition: box-shadow 0.12s, border-color 0.15s, opacity 0.2s;
 }
-.si-emoji { font-size: 1.5rem; line-height: 1; }
-.sort-item:hover:not(:disabled) { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
-.sort-item[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: var(--shadow-sm); transform: translateY(-3px) rotate(-1.5deg); }
-.sort-item.is-dragging { opacity: 0.3; }
+.si-emoji { font-size: 1.25rem; line-height: 1; }
+.sort-item:hover:not(:disabled) { border-color: var(--brand); }
+.sort-item[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1px var(--brand); }
+.sort-item.is-dragging { opacity: 0.3; cursor: grabbing; }
 .sort-item.is-placed { display: none; }
 .sort-ghost {
   position: fixed;
@@ -538,7 +538,7 @@
   background: var(--surface);
   box-shadow: var(--shadow-sm);
   text-align: left;
-  transition: transform 0.12s, border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
 /* 이름표가 좁으면 개수(0/2)가 아랫줄로 내려가고, 이름은 띄어쓰기에서만 줄을 바꿔요 */
 .bucket-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
@@ -551,6 +551,8 @@
 .bucket-chip {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   gap: 2px;
   padding: 4px 10px;
   border-radius: 10px;
@@ -562,10 +564,21 @@
   animation: pop-in 0.4s var(--ease-spring) both;
 }
 .step-sort.is-armed .bucket, .step-sort.is-dragging .bucket { border-style: dashed; border-color: #88acf9; }
-.step-sort.is-armed .bucket:hover, .bucket.is-over { border-style: solid; border-color: var(--brand); background: var(--brand-soft); transform: translateY(-3px); box-shadow: var(--shadow-sm); }
+.step-sort.is-armed .bucket:hover, .step-sort.is-dragging .bucket.is-over {
+  border-style: solid;
+  border-color: var(--brand);
+  background: var(--brand-soft);
+  box-shadow: inset 0 0 0 1px var(--brand);
+}
 .sort-feedback { min-height: 1.6em; margin-top: 14px; font-weight: 700; color: var(--ink-soft); }
 .sort-explain { display: flex; gap: 10px; margin-top: 12px; padding: 14px 18px; border-radius: 14px; background: var(--ok-soft); border: 1px solid #A9E5CA; animation: rise-in 0.35s var(--ease-out) both; }
 .step-sort.is-done { border-color: #A9E5CA; }
+
+@media (max-height: 760px) {
+  .stage-wrap:has(.is-sort) { padding-block: 16px; }
+  .step-sort { padding-block: 18px; }
+  .step-sort .bucket { min-height: 120px; padding: 12px; }
+}
 
 /* ---------------- keyboard 스텝 보조 (판·키보드 그림은 terminal.css / widgets.css) ---------------- */
 /* 잠긴 미션 접기('🔒 남은 미션 N개')는 과제 판 공용이라 terminal.css 과제 판 칸에 있어요 */

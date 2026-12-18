@@ -240,7 +240,7 @@ progress::-moz-progress-bar { border-radius: 20px; background: var(--brand); }
 }
 .stage.from-left { animation-name: slide-in-left; }
 .stage.is-wide { max-width: 1280px; }
-.stage.is-story-art, .stage.is-real-art { max-width: 1120px; }
+.stage.is-story-art, .stage.is-real-art, .stage.is-sort { max-width: 1120px; }
 .stage.is-quiz-wide { max-width: 1080px; }
 
 .player-bottom { bottom: 0; border-top: 1px solid var(--line); }

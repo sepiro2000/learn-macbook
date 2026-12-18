@@ -33,7 +33,8 @@ export default function renderSortStep(step, ctx) {
   const total = items.length
   let placed = 0
   let selected = null // { item, btn }
-  let suppressClick = false
+  let cancelDrag = null
+  let dragged = null // 드래그 직후 같은 카드에 따라오는 클릭은 선택으로 처리하지 않아요.
   let done = false
 
   const feedback = h('div', { class: 'sort-feedback', role: 'status', 'aria-live': 'polite' })
@@ -49,15 +50,13 @@ export default function renderSortStep(step, ctx) {
     const need = items.filter((it) => it.bucket === b.id).length
     // 짧은 이름(한글 4자 안팎)은 개수 표시와 한 줄에, 긴 이름은 개수가 아랫줄로 내려가며 이름 칸을 넓게 써요
     const short = labelWidth(b.label) <= 4.5
-    const btn = h('button', { class: ['bucket', short && 'is-short'], type: 'button', dataset: { bucket: b.id } },
-      h('span', { class: 'bucket-head' },
-        h('span', { class: 'bucket-emoji', 'aria-hidden': 'true' }, b.emoji || '📁'),
-        h('span', { class: 'bucket-label' }, b.label),
-        count,
-      ),
-      list,
+    const head = h('span', { class: 'bucket-head' },
+      h('span', { class: 'bucket-emoji', 'aria-hidden': 'true' }, b.emoji || '📁'),
+      h('span', { class: 'bucket-label' }, b.label),
+      count,
     )
-    const state = { b, btn, list, count, need, have: 0 }
+    const btn = h('button', { class: ['bucket', short && 'is-short'], type: 'button', dataset: { bucket: b.id } }, head, list)
+    const state = { b, btn, head, list, count, need, have: 0 }
     const sync = () => {
       count.textContent = `${state.have}/${need}`
       btn.setAttribute('aria-label', `${b.label} 바구니, ${need}개 중 ${state.have}개 넣었어요`)
@@ -65,7 +64,7 @@ export default function renderSortStep(step, ctx) {
     state.sync = sync
     sync()
     btn.addEventListener('click', () => {
-      if (done) return
+      if (done || cancelDrag) return
       if (!selected) {
         feedback.textContent = '위에서 카드를 하나 골라 주세요.'
         flash(pool, 'anim-pop', 400)
@@ -79,9 +78,7 @@ export default function renderSortStep(step, ctx) {
 
   function select(item, btn) {
     if (selected?.btn === btn) {
-      selected = null
-      btn.setAttribute('aria-pressed', 'false')
-      el.classList.remove('is-armed')
+      clearSelection()
       return
     }
     if (selected) selected.btn.setAttribute('aria-pressed', 'false')
@@ -92,8 +89,10 @@ export default function renderSortStep(step, ctx) {
   }
 
   function clearSelection() {
-    if (selected) selected.btn.setAttribute('aria-pressed', 'false')
+    if (!selected) return
+    selected.btn.setAttribute('aria-pressed', 'false')
     selected = null
+    feedback.textContent = ''
     el.classList.remove('is-armed')
   }
 
@@ -109,15 +108,18 @@ export default function renderSortStep(step, ctx) {
       target.list.appendChild(chip)
       target.have += 1
       target.sync()
-      flash(target.btn, 'anim-pop', 420)
+      flash(target.count, 'anim-pop', 420)
       ctx.sound?.play('pop')
       placed += 1
       feedback.textContent = `‘${item.label}’${josa(item.label, '을/를')} ‘${target.b.label}’에 넣었어요.`
       if (placed === total) finish()
-      else focusNextItem()
+      else {
+        ctx.say?.('')
+        focusNextItem()
+      }
     } else {
       flash(btn, 'anim-shake', 520)
-      flash(target.btn, 'anim-shake', 520)
+      flash(target.head, 'anim-shake', 520)
       ctx.sound?.play('wrong')
       const hint = item.hint ? ` 힌트 · ${item.hint}` : ''
       feedback.textContent = `‘${item.label}’${josa(item.label, '은/는')} ${target.b.label}에 들어가지 않아요.${hint}`
@@ -147,76 +149,142 @@ export default function renderSortStep(step, ctx) {
   }
 
   function bucketAt(x, y) {
-    const hit = document.elementFromPoint(x, y)?.closest?.('.bucket')
-    return hit && el.contains(hit) ? bucketEls.get(hit.dataset.bucket) : null
+    const hit = document.elementFromPoint(x, y)?.closest('.bucket')
+    return hit && bucketRow.contains(hit) ? bucketEls.get(hit.dataset.bucket) : null
   }
 
-  // 아이템 만들기 + 끌기
+  function startDrag(item, btn, start) {
+    if (done || btn.disabled || cancelDrag || !start.isPrimary || start.button !== 0) return
+    dragged = null
+    const rect = btn.getBoundingClientRect()
+    const offsetX = start.clientX - rect.left
+    const offsetY = start.clientY - rect.top
+    const topBar = document.querySelector('.player-top')
+    const bottomBar = document.querySelector('.player-bottom')
+    const controller = new AbortController()
+    const { signal } = controller
+    const options = { capture: true, signal }
+    let ghost = null
+    let over = null
+    let frame = 0
+    let point = start
+
+    // 칸 위의 포인터를 우선하고, 카드 끝을 잡고 끌 때는 카드 중심도 인정해요.
+    // 강조할 때와 놓을 때 같은 좌표로 판단해요. 고정 메뉴 뒤의 칸은 제외해요.
+    function targetAt({ clientX: x, clientY: y }) {
+      if (x < 0 || x >= innerWidth || y < (topBar?.getBoundingClientRect().bottom ?? 0) ||
+          y >= (bottomBar?.getBoundingClientRect().top ?? innerHeight)) return null
+      return bucketAt(x, y) ?? bucketAt(x - offsetX + rect.width / 2, y - offsetY + rect.height / 2)
+    }
+
+    function highlight() {
+      const target = targetAt(point)
+      if (target === over) return
+      over?.btn.classList.remove('is-over')
+      target?.btn.classList.add('is-over')
+      over = target
+    }
+
+    // 작은 창에서 포인터를 가장자리에 멈춰도 가려진 분류 칸까지 끌 수 있게 해요.
+    function scrollAtEdge() {
+      frame = 0
+      const top = topBar?.getBoundingClientRect().bottom ?? 0
+      const bottom = bottomBar?.getBoundingClientRect().top ?? innerHeight
+      const row = bucketRow.getBoundingClientRect()
+      let dy = 0
+      if (point.clientY > bottom - 36 && row.bottom > bottom) dy = Math.min(12, row.bottom - bottom + 1)
+      if (point.clientY < top + 36 && row.top < top) dy = Math.max(-12, row.top - top - 1)
+      if (!dy) return
+      const before = window.scrollY
+      window.scrollBy(0, dy)
+      if (window.scrollY !== before) frame = requestAnimationFrame(scrollAtEdge)
+    }
+
+    function moved(ev) {
+      return Math.hypot(ev.clientX - start.clientX, ev.clientY - start.clientY) > 6
+    }
+
+    function move(ev) {
+      if (ev.pointerId !== start.pointerId) return
+      if (!ghost) {
+        if (!moved(ev)) return
+        dragged = btn
+        clearSelection()
+        ghost = btn.cloneNode(true)
+        ghost.className = 'sort-item sort-ghost'
+        ghost.setAttribute('aria-hidden', 'true')
+        ghost.inert = true
+        ghost.style.width = `${rect.width}px`
+        ghost.style.height = `${rect.height}px`
+        document.body.appendChild(ghost)
+        btn.classList.add('is-dragging')
+        el.classList.add('is-dragging')
+        window.addEventListener('scroll', highlight, options)
+      }
+      point = ev
+      ghost.style.left = `${ev.clientX - offsetX}px`
+      ghost.style.top = `${ev.clientY - offsetY}px`
+      highlight()
+      if (!frame) frame = requestAnimationFrame(scrollAtEdge)
+    }
+
+    function cleanup() {
+      controller.abort()
+      cancelAnimationFrame(frame)
+      cancelDrag = null
+      ghost?.remove()
+      btn.classList.remove('is-dragging')
+      el.classList.remove('is-dragging')
+      over?.btn.classList.remove('is-over')
+      if (btn.hasPointerCapture?.(start.pointerId)) btn.releasePointerCapture(start.pointerId)
+    }
+
+    function end(ev) {
+      if (ev.pointerId !== start.pointerId) return
+      // 빠르게 놓으면 pointermove 없이 pointerup만 올 수도 있어요.
+      const dropping = ev.type === 'pointerup' && (ghost !== null || moved(ev))
+      const target = dropping && targetAt(ev)
+      cleanup()
+      if (!dropping) return
+      dragged = btn
+      if (target) drop(item, btn, target)
+      else {
+        clearSelection()
+        flash(btn, 'anim-shake', 520)
+        feedback.textContent = '분류 칸에 카드를 놓아 보세요. 카드와 칸을 차례로 눌러도 돼요.'
+        ctx.say?.('칸에 파란 테두리가 보이면 놓아 보세요.')
+      }
+    }
+
+    cancelDrag = cleanup
+    try {
+      btn.setPointerCapture(start.pointerId)
+    } catch {
+      // 포인터를 잡을 수 없는 환경에서도 창 안의 이동과 놓기를 추적해요.
+    }
+    window.addEventListener('pointermove', move, options)
+    window.addEventListener('pointerup', end, options)
+    window.addEventListener('pointercancel', end, options)
+    btn.addEventListener('lostpointercapture', end, options)
+    window.addEventListener('blur', cleanup, { signal })
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) cleanup()
+    }, { signal })
+    window.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') cleanup()
+    }, options)
+  }
+
   for (const item of shuffled(items, hashString(ctx.questionKey || 'sort'))) {
     const btn = h('button', { class: 'sort-item', type: 'button', 'aria-pressed': 'false' },
       h('span', { class: 'si-emoji', 'aria-hidden': 'true' }, item.emoji || '📄'),
       h('span', { class: 'si-label' }, item.label),
     )
-    btn.addEventListener('click', () => {
-      if (suppressClick) {
-        suppressClick = false
-        return
-      }
-      if (!done) select(item, btn)
+    btn.addEventListener('click', (ev) => {
+      if (done || cancelDrag || (dragged === btn && ev.detail)) return
+      select(item, btn)
     })
-    btn.addEventListener('pointerdown', (e) => {
-      if (done || btn.disabled || e.button !== 0) return
-      const start = { x: e.clientX, y: e.clientY }
-      const rect = btn.getBoundingClientRect()
-      const off = { x: e.clientX - rect.left, y: e.clientY - rect.top }
-      let ghost = null
-      let over = null
-      try {
-        btn.setPointerCapture(e.pointerId)
-      } catch {
-        /* 무시 */
-      }
-      const move = (ev) => {
-        if (!ghost && Math.hypot(ev.clientX - start.x, ev.clientY - start.y) > 6) {
-          ghost = btn.cloneNode(true)
-          ghost.classList.add('sort-ghost')
-          ghost.setAttribute('aria-hidden', 'true')
-          ghost.style.width = `${rect.width}px`
-          document.body.appendChild(ghost)
-          btn.classList.add('is-dragging')
-          el.classList.add('is-dragging')
-          clearSelection()
-        }
-        if (ghost) {
-          ghost.style.left = `${ev.clientX - off.x}px`
-          ghost.style.top = `${ev.clientY - off.y}px`
-          const b = bucketAt(ev.clientX, ev.clientY)
-          if (b !== over) {
-            over?.btn.classList.remove('is-over')
-            b?.btn.classList.add('is-over')
-            over = b
-          }
-        }
-      }
-      const end = (ev) => {
-        btn.removeEventListener('pointermove', move)
-        btn.removeEventListener('pointerup', end)
-        btn.removeEventListener('pointercancel', end)
-        if (!ghost) return
-        suppressClick = true
-        setTimeout(() => (suppressClick = false), 0)
-        ghost.remove()
-        btn.classList.remove('is-dragging')
-        el.classList.remove('is-dragging')
-        over?.btn.classList.remove('is-over')
-        const b = ev.type === 'pointerup' ? bucketAt(ev.clientX, ev.clientY) : null
-        if (b) drop(item, btn, b)
-        else if (ev.type === 'pointerup') flash(btn, 'anim-shake', 520)
-      }
-      btn.addEventListener('pointermove', move)
-      btn.addEventListener('pointerup', end)
-      btn.addEventListener('pointercancel', end)
-    })
+    btn.addEventListener('pointerdown', (ev) => startDrag(item, btn, ev))
     pool.appendChild(btn)
   }
 
@@ -233,8 +301,9 @@ export default function renderSortStep(step, ctx) {
 
   return {
     el,
+    stageClass: 'is-sort',
     destroy() {
-      document.querySelectorAll('.sort-ghost').forEach((g) => g.remove())
+      cancelDrag?.()
     },
   }
 }
